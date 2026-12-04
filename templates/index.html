@@ -3,30 +3,46 @@
 {% block body %}
 <main class="container farm-home">
   <section class="farm-hero" aria-labelledby="farm-heading">
+    <picture>
+      <source media="(max-width: 720px)" srcset="{{ url_for('static', filename='img/cultivision-fields-small.webp') }}">
+      <img src="{{ url_for('static', filename='img/cultivision-fields.webp') }}" alt=""
+           width="1728" height="768" fetchpriority="high">
+    </picture>
     <div class="farm-hero-content">
-      <h1 id="farm-heading">Plan your next move in the field</h1>
-      <p>Compare crops and soil nutrients, check the local forecast, and work out what to inspect when you spot a pest.</p>
-      <a href="{{ url_for('weather') }}" class="farm-button">Check field weather</a>
+      <h1 id="farm-heading">Plan for the field <em>ahead.</em></h1>
+      <p>Check your local forecast, compare crops for your growing conditions, and review your soil test.</p>
+      <form class="home-search" action="{{ url_for('weather') }}" method="get">
+        <label for="home-place">Check field weather</label>
+        <div>
+          <i class="fa fa-map-marker" aria-hidden="true"></i>
+          <input id="home-place" type="search" name="q" placeholder="Town or postal code"
+                 autocomplete="off" minlength="2" maxlength="80" required>
+          <button type="submit" class="button button-lime">Find forecast <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+        </div>
+      </form>
     </div>
-    <img src="{{ url_for('static', filename='img/popular-2.jpg') }}" alt=""
-         width="2000" height="1333" fetchpriority="high">
   </section>
 
   <section class="farm-tools" aria-labelledby="farm-tools-heading">
-    <h2 id="farm-tools-heading">Field tools</h2>
-    <div class="field-guide-grid">
-      <article class="field-guide-card">
-        <h3><a href="{{ url_for('crop') }}">Compare crops</a></h3>
-        <p>Build a shortlist and see how your conditions compare with the crop dataset.</p>
-      </article>
-      <article class="field-guide-card">
-        <h3><a href="{{ url_for('fertilizer') }}">Check soil nutrients</a></h3>
-        <p>Compare nitrogen, phosphorus, and potassium from your soil report with the crop reference.</p>
-      </article>
-      <article class="field-guide-card">
-        <h3><a href="{{ url_for('pesticide') }}">Identify a possible pest</a></h3>
-        <p>Upload a clear photo and use the possible matches to guide a closer field inspection.</p>
-      </article>
+    <div class="section-heading">
+      <h2 id="farm-tools-heading">Field tools</h2>
+      <a class="text-link" href="{{ url_for('chatbot') }}">Open the field guide <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="tool-grid">
+      {% set tools = (
+        ('weather', 'cloud', 'weather', 'Field weather', 'Seven-day forecasts for rainfall, temperature, and wind.'),
+        ('crop', 'leaf', 'crops', 'Crop shortlist', 'Compare your conditions with records for 22 crops.'),
+        ('fertilizer', 'flask', 'soil', 'Soil nutrients', 'See how your soil test compares with a crop reference.'),
+        ('pesticide', 'camera', 'pests', 'Pest photo check', 'Check a photo for possible matches to inspect in the field.')
+      ) %}
+      {% for endpoint, icon, color, title, description in tools %}
+        <a class="tool-card" href="{{ url_for(endpoint) }}">
+          <span class="tool-icon tool-icon-{{ color }}"><i class="fa fa-{{ icon }}" aria-hidden="true"></i></span>
+          <i class="fa fa-arrow-right tool-arrow" aria-hidden="true"></i>
+          <h3>{{ title }}</h3>
+          <p>{{ description }}</p>
+        </a>
+      {% endfor %}
     </div>
   </section>
 </main>

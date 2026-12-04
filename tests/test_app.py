@@ -31,6 +31,17 @@ class AppTests(unittest.TestCase):
         for path in ("/weather", "/field-guide", "/FertilizerRecommendation.html", "/PesticideRecommendation.html"):
             self.assertIn(f'href="{path}"', page)
 
+    def test_branded_shell_and_weather_search(self):
+        home = self.client.get("/").text
+        self.assertIn('action="/weather"', home)
+        self.assertIn('name="q"', home)
+        self.assertIn('aria-controls="preferences"', home)
+        self.assertIn('value="harvest"', home)
+        self.assertIn('id="sound-effects" type="checkbox">', home)
+        for asset in ("img/cultivision-mark.png", "img/cultivision-fields-small.webp", "css/cultivision.css", "js/preferences.js"):
+            with self.subTest(asset=asset), self.client.get(f"/static/{asset}") as response:
+                self.assertEqual(response.status_code, 200)
+
     def test_field_guide_preserves_old_link_and_connects_tools(self):
         guide = self.client.get("/field-guide")
         self.assertEqual(guide.status_code, 200)

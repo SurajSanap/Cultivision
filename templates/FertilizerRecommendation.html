@@ -1,93 +1,43 @@
 {% extends "layout.html" %}
+{% from "interfaces.html" import number_field %}
+{% block title %}Soil nutrients | Cultivision{% endblock %}
 
 {% block body %}
-<br /><br />
-<h2 style="text-align: center; margin: 0px; color: black">
-  <b>Compare soil nutrients</b>
-</h2>
-<br />
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-soil"><i class="fa fa-flask" aria-hidden="true"></i></span>
+    <h1>Compare soil nutrients</h1>
+    <p class="lead">See how nitrogen, phosphorus, and potassium from your soil test compare with the crop reference.</p>
+  </header>
 
-<div
-  style="
-    width: min(100%, 420px);
-    margin: 0px auto;
-    color: black;
-    border-radius: 25px;
-    padding: 10px 10px;
-  "
->
-  <form method="POST" action="{{url_for('fertilizer_recommend')}}">
-    <div class="form-group">
-      <label for="Nitrogen" style="font-size: 17px"><b>Nitrogen (ratio)</b></label>
-      <input
-        type="number"
-        class="form-control"
-        id="Nitrogen"
-        name="nitrogen"
-        min="0"
-        step="any"
-        placeholder="Enter the value (example:50)"
-        style="font-weight: bold"
-        required
-      />
-    </div>
-    <div class="form-group">
-      <label for="Phosphorous" style="font-size: 17px"
-        ><b>Phosphorus (ratio)</b></label
-      >
-      <input
-        type="number"
-        class="form-control"
-        id="Phosphorous"
-        name="phosphorous"
-        min="0"
-        step="any"
-        placeholder="Enter the value (example:50)"
-        style="font-weight: bold"
-        required
-      />
-    </div>
+  <div class="feature-layout">
+    <form class="feature-panel" method="post" action="{{ url_for('fertilizer_recommend') }}">
+      <label class="field form-lead-field" for="crop">
+        Crop you want to grow
+        <select id="crop" name="cropname" required>
+          {% for crop_name in crops %}
+            <option value="{{ crop_name }}"{% if crop_name == selected_crop %} selected{% endif %}>{{ crop_name|capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <fieldset>
+        <legend>Soil test values</legend>
+        <div class="field-grid field-grid-three">
+          {{ number_field("nitrogen", "Nitrogen (N)", 50) }}
+          {{ number_field("phosphorous", "Phosphorus (P)", 35) }}
+          {{ number_field("potassium", "Potassium (K)", 40) }}
+        </div>
+      </fieldset>
+      <div class="form-actions">
+        <button class="button" type="submit">Compare nutrients <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </form>
 
-    <div class="form-group">
-      <label for="Potassium" style="font-size: 17px"><b>Potassium (ratio)</b></label>
-      <input
-        type="number"
-        class="form-control"
-        id="Potassium"
-        name="potassium"
-        min="0"
-        step="any"
-        placeholder="Enter the value (example:50)"
-        style="font-weight: bold"
-        required
-      />
-    </div>
-
-    <div class="form-group">
-      <label for="crop" style="font-size: 17px"
-        ><b>Crop you want to grow</b></label>
-      <select
-        name="cropname"
-        class="form-control"
-        id="crop"
-        style="font-weight: bold"
-        required
-      >
-        {% for crop_name in crops %}
-          <option value="{{ crop_name }}"{% if crop_name == selected_crop %} selected{% endif %}>{{ crop_name }}</option>
-        {% endfor %}
-      </select>
-    </div>
-
-
-    <div class="form-actions">
-      <button type="submit"
-        style="color: #c79c60; font-weight: bold;
-         background-color: black;
-         width: 130px; height:50px; border-radius:12px; font-size: 21px;">
-        Predict
-      </button>
-    </div>
-  </form>
-</div>
+    <aside class="feature-panel info-card">
+      <h2>Start with a soil report</h2>
+      <p>Use readings from the same soil test and check that the nutrient measurements are comparable. Follow the lab report or local extension advice for application rates.</p>
+      <a class="text-link" href="{{ url_for('chatbot') }}">Find soil testing resources <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </aside>
+  </div>
+</main>
 {% endblock %}

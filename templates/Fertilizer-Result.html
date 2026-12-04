@@ -1,15 +1,27 @@
 {% extends "layout.html" %}
+{% block title %}Soil nutrient comparison | Cultivision{% endblock %}
 
 {% block body %}
-<div style="padding-top: 5%; padding-bottom: 5%; padding-left: 15%; padding-right: 15%;">
-    <p style="color: #c79c60; font-size: 20px; font-family: 'Recursive', sans-serif;">
-        Difference between desired value of N and your farm's N value is {{ diff_n }}</p>
-    <p style="color: black; font-size: 20px; font-family: 'Recursive', sans-serif;">{{ recommendation1 | safe }}</p>
-    <p style="color: #c79c60; font-size: 20px; font-family: 'Recursive', sans-serif;">
-        Difference between desired value of P and your farm's P value is {{ diff_p }}</p>
-    <p style="color: black; font-size: 20px; font-family: 'Recursive', sans-serif;">{{ recommendation2 | safe }}</p>
-    <p style="color: #c79c60; font-size: 20px; font-family: 'Recursive', sans-serif;">
-        Difference between desired value of K and your farm's K value is {{ diff_k }}</p>
-    <p style="color: black; font-size: 20px; font-family: 'Recursive', sans-serif;">{{ recommendation3 | safe }}</p>
-</div>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-soil"><i class="fa fa-flask" aria-hidden="true"></i></span>
+    <h1>Soil nutrient comparison</h1>
+    <p class="lead">Review the difference between your soil test readings and the crop reference.</p>
+  </header>
+  <div class="nutrient-grid">
+    {% for name, symbol, difference, recommendation in (
+          ("Nitrogen", "N", diff_n, recommendation1),
+          ("Phosphorus", "P", diff_p, recommendation2),
+          ("Potassium", "K", diff_k, recommendation3)) %}
+      <section class="feature-panel nutrient-result">
+        <h2>{{ name }} ({{ symbol }})</h2>
+        <p class="nutrient-difference">Difference from reference <strong>{{ difference }}</strong></p>
+        <div class="nutrient-copy">{{ recommendation|safe }}</div>
+      </section>
+    {% endfor %}
+  </div>
+  <div class="form-actions">
+    <a class="button" href="{{ url_for('fertilizer') }}">Compare another crop</a>
+  </div>
+</main>
 {% endblock %}

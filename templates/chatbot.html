@@ -5,6 +5,7 @@
 <li><a href="{{ url_for('crop') }}">Crop</a></li>
 <li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
 <li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
+<li><a href="{{ url_for('weather') }}">Weather</a></li>
 <li><a href="{{ url_for('chatbot') }}" class="active" aria-current="page">Field guide</a></li>
 {% endblock %}
 
@@ -14,6 +15,12 @@
   <p class="lead">Choose a task to see what information you need and how to use the result.</p>
 
   <div class="field-guide-grid">
+    <section class="field-guide-card">
+      <h3>Check field weather</h3>
+      <p>Choose a town or enter field coordinates. Review the forecast for precipitation, wind gusts, and reference water loss when planning field work.</p>
+      <a class="btn btn-success" href="{{ url_for('weather') }}">Open field weather</a>
+    </section>
+
     <section class="field-guide-card">
       <h3>Choose a crop</h3>
       <p>Gather soil nitrogen, phosphorus, potassium, and pH values. Add temperature, relative humidity, and rainfall for the growing conditions you want to assess.</p>

@@ -1005,3 +1005,44 @@ input[type=file]::file-selector-button {
 .field-guide-support a {
   text-decoration: underline;
 }
+
+.weather-search,
+.weather-results {
+  padding: 20px;
+  margin-bottom: 18px;
+  border: 1px solid #d4d9cf;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.weather-search {
+  max-width: 650px;
+}
+
+.weather-search details {
+  margin-top: 14px;
+}
+
+.weather-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+
+.weather-inputs input[type="search"] {
+  flex: 1 1 200px;
+}
+
+.weather-table {
+  overflow-x: auto;
+}
+
+.weather-table table {
+  white-space: nowrap;
+}
+
+.weather-source a,
+.weather-results a {
+  text-decoration: underline;
+}

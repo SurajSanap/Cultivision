@@ -1,6 +1,7 @@
 import io
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -72,7 +73,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_pest_rejects_invalid_and_oversized_uploads(self):
-        for payload, expected in ((b"invalid image", 400), (b"x" * (16 * 1024 * 1024), 413)):
-            with self.subTest(status=expected):
-                response = self.client.post("/predict", data={"image": (io.BytesIO(payload), "test.jpg")})
-                self.assertEqual(response.status_code, expected)
+        invalid = self.client.post("/predict", data={"image": (io.BytesIO(b"invalid image"), "test.jpg")})
+        self.assertEqual(invalid.status_code, 400)
+        with patch.dict(app.config, MAX_CONTENT_LENGTH=1024):
+            oversized = self.client.post("/predict", data={"image": (io.BytesIO(b"x" * 1024), "large.jpg")})
+        self.assertEqual(oversized.status_code, 413)

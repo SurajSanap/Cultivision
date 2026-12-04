@@ -12,6 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from utils.fertilizer import fertilizer_dict
+from utils.weather import WeatherUnavailable, coordinates, fetch_forecast, find_places, precipitation_total
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
@@ -186,6 +187,32 @@ def pesticide():
 @app.get("/field-guide")
 def chatbot():
     return render_template("chatbot.html")
+
+
+@app.get("/weather")
+def weather():
+    query = request.args.get("q", "").strip()
+    try:
+        if "lat" in request.args or "lon" in request.args:
+            latitude, longitude = coordinates(request.args.get("lat"), request.args.get("lon"))
+            place = request.args.get("place", "").strip()[:120] or f"{latitude:.4f}, {longitude:.4f}"
+            days, timezone = fetch_forecast(latitude, longitude)
+            return render_template(
+                "weather.html", place=place, days=days, timezone=timezone,
+                precipitation=precipitation_total(days),
+            )
+        if query:
+            if not 2 <= len(query) <= 80:
+                raise ValueError("Enter a place name or postal code with 2 to 80 characters.")
+            return render_template("weather.html", query=query, places=find_places(query))
+    except ValueError as exc:
+        return render_template("weather.html", query=query[:80], message=str(exc)), 400
+    except WeatherUnavailable as exc:
+        app.logger.warning("Weather request failed: %s", exc)
+        return render_template(
+            "weather.html", query=query, message="The forecast service is temporarily unavailable. Try again later.",
+        ), 503
+    return render_template("weather.html")
 
 
 if __name__ == "__main__":

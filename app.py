@@ -2,12 +2,13 @@ import csv
 import json
 import math
 import pickle
-import sys
 from decimal import Decimal, InvalidOperation
 from functools import cache
-from importlib import import_module
 from pathlib import Path
+from threading import Lock
 
+# Import the inference runtime before scikit-learn initializes its OpenMP DLL on Windows.
+from ai_edge_litert.interpreter import Interpreter
 from flask import Flask, jsonify, render_template, request, url_for
 from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -23,13 +24,14 @@ app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 ROOT = Path(__file__).resolve().parent
 PEST_FORMATS = ("GIF", "JPEG", "PNG")
 MAX_IMAGE_PIXELS = 25_000_000
+PEST_INFERENCE_LOCK = Lock()
 
 
 @cache
-def pest_model():
-    from keras.models import load_model
-
-    return load_model(ROOT / "pest_transfer.keras", compile=False)
+def pest_inference():
+    model = Interpreter(model_path=str(ROOT / "pest_transfer.tflite"), num_threads=1)
+    model.allocate_tensors()
+    return model.get_signature_runner()
 
 
 @cache
@@ -40,9 +42,6 @@ def pest_benchmark():
 
 @cache
 def crop_model():
-    if sys.platform == "win32":
-        # TensorFlow must initialize before scikit-learn loads its OpenMP DLL.
-        import_module("tensorflow")
     with (ROOT / "Crop_Recommendation.pkl").open("rb") as model_file:
         return pickle.load(model_file)
 
@@ -105,8 +104,9 @@ def predict():
         return error("Choose a readable PNG, JPEG or GIF image.", 400)
 
     try:
-        scores = pest_model()(image, training=False)
-        ranked = sorted(zip(PEST_NAMES, scores[0].numpy(), strict=True), key=lambda item: -item[1])
+        with PEST_INFERENCE_LOCK:
+            scores = pest_inference()(pest_photo=image)["output_0"][0]
+        ranked = sorted(zip(PEST_NAMES, scores, strict=True), key=lambda item: -item[1])
     except Exception:
         app.logger.exception("Pest model could not make a prediction")
         return error("Pest identification is temporarily unavailable.", 503)

@@ -1,0 +1,10 @@
+{
+  "name": "cultivision",
+  "main": "deploy/cloudflare/worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    "APP_ORIGIN": "https://cultivision.onrender.com"
+  }
+}

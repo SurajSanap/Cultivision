@@ -1,0 +1,29 @@
+{
+  "model": "Gaussian Naive Bayes",
+  "scikit_learn": "1.4.2",
+  "dataset": "crop_recommendation.csv",
+  "dataset_sha256": "808e1d84a544647f1ab2fdae04f434b1842692d6be09eee18a5c2d43eb78d77c",
+  "training_rows": 1870,
+  "holdout_rows": 330,
+  "holdout_seed": 42,
+  "classes": 22,
+  "training_cv": {
+    "folds": 5,
+    "accuracy": 0.9946524064171122,
+    "macro_f1": 0.9947415377242284
+  },
+  "holdout": {
+    "correct": 328,
+    "accuracy": 0.9939393939393939,
+    "macro_f1": 0.9933712121212122,
+    "top_three_accuracy": 1.0,
+    "log_loss": 0.020276259695474006
+  },
+  "legacy_holdout": {
+    "correct": 324,
+    "accuracy": 0.9818181818181818,
+    "macro_f1": 0.9811078701453031,
+    "top_three_accuracy": 1.0,
+    "log_loss": 0.1781734429685776
+  }
+}

@@ -71,5 +71,10 @@ python -m flask --app app run
 Open http://127.0.0.1:5000. The crop and pest models load on their first use.
 Use `python -m unittest discover -s tests` to verify the application.
 
+Field Weather uses [Open-Meteo](https://open-meteo.com/) for forecasts and place
+search. The default public API is for non-commercial use and follows the
+[Open-Meteo terms](https://open-meteo.com/en/terms). The application sends the
+searched place name or selected coordinates to Open-Meteo.
+
 The optional training scripts use additional dependencies. Install `pandas`
 for crop training and `matplotlib` for plotting pest training results.

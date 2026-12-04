@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block nav %}
+<li><a href="{{ url_for('index') }}">Home</a></li>
+<li><a href="{{ url_for('crop') }}">Crop</a></li>
+<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
+<li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
+<li><a href="{{ url_for('weather') }}" class="active" aria-current="page">Weather</a></li>
+<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
+{% endblock %}
+
+{% macro value(amount, pattern) %}{{ pattern|format(amount) if amount is not none else "Unavailable" }}{% endmacro %}
+
+{% block body %}
+<main class="container field-guide">
+  <h2>Field weather</h2>
+  <p class="lead">Check the next seven days for your field or a nearby town.</p>
+
+  <section class="weather-search">
+    <form action="{{ url_for('weather') }}" method="get">
+      <label for="weather-place">Place name or postal code</label>
+      <div class="weather-inputs">
+        <input id="weather-place" class="form-control" type="search" name="q"
+               value="{{ query|default('') }}" minlength="2" maxlength="80" placeholder="Nashik, India" required>
+        <button class="btn btn-success" type="submit">Find a place</button>
+      </div>
+    </form>
+    <details>
+      <summary>Use field coordinates</summary>
+      <form action="{{ url_for('weather') }}" method="get" class="weather-inputs">
+        <label>Latitude
+          <input class="form-control" name="lat" type="number" min="-90" max="90" step="any" required>
+        </label>
+        <label>Longitude
+          <input class="form-control" name="lon" type="number" min="-180" max="180" step="any" required>
+        </label>
+        <button class="btn btn-success" type="submit">Get forecast</button>
+      </form>
+    </details>
+  </section>
+
+  {% if message %}
+    <p class="alert alert-warning" role="alert">{{ message }}</p>
+  {% endif %}
+
+  {% if places is defined %}
+    <section aria-labelledby="weather-matches" class="weather-results">
+      <h3 id="weather-matches">Places matching “{{ query }}”</h3>
+      {% if places %}
+        <ul class="list-group">
+          {% for match in places %}
+            <li class="list-group-item">
+              <a href="{{ url_for('weather', lat=match.latitude, lon=match.longitude, place=match.label) }}">{{ match.label }}</a>
+              <small>({{ "%.4f"|format(match.latitude) }}, {{ "%.4f"|format(match.longitude) }})</small>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No locations matched. Try a nearby town, add a country, or use field coordinates.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% if days %}
+    <section aria-labelledby="weather-forecast" class="weather-results">
+      <h3 id="weather-forecast">{{ place }}</h3>
+      <p>Local time · {{ timezone }}</p>
+      <p><strong>Seven-day precipitation total</strong>
+        {% if precipitation is not none %}{{ value(precipitation, "%.1f") }} mm
+        {% else %}Unavailable because at least one day is missing.{% endif %}
+      </p>
+      <div class="weather-table" tabindex="0" role="region" aria-label="Seven-day weather forecast">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th scope="col">Day</th>
+              <th scope="col">Low (°C)</th>
+              <th scope="col">High (°C)</th>
+              <th scope="col">Precipitation (mm)</th>
+              <th scope="col">Peak chance (%)</th>
+              <th scope="col">Max gust (km/h)</th>
+              <th scope="col">Reference ET₀ (mm)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for day in days %}
+              <tr>
+                <th scope="row"><time datetime="{{ day.day.isoformat() }}">{{ day.day.strftime("%a %d %b") }}</time></th>
+                <td>{{ value(day.low, "%.1f") }}</td>
+                <td>{{ value(day.high, "%.1f") }}</td>
+                <td>{{ value(day.precipitation, "%.1f") }}</td>
+                <td>{{ value(day.precipitation_chance, "%.0f") }}</td>
+                <td>{{ value(day.gusts, "%.1f") }}</td>
+                <td>{{ value(day.reference_et, "%.2f") }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p>Reference ET₀ estimates daily water loss from well-watered short grass. Check your soil moisture, crop, and growth stage when planning irrigation.</p>
+    </section>
+  {% endif %}
+
+  <p class="weather-source">Forecast by <a href="https://open-meteo.com/">Open-Meteo</a>.
+    Location search uses <a href="https://www.geonames.org/">GeoNames</a> via Open-Meteo.</p>
+</main>
+{% endblock %}

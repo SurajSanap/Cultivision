@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "interfaces.html" import place_input, locate_button %}
 {% block title %}Field weather | Cultivision{% endblock %}
 
 {% macro value(amount, pattern) %}{{ pattern|format(amount) if amount is not none else "Unavailable" }}{% endmacro %}
@@ -8,18 +9,27 @@
   <header class="feature-heading">
     <span class="tool-icon tool-icon-weather"><i class="fa fa-cloud" aria-hidden="true"></i></span>
     <h1>Field weather</h1>
-    <p class="lead">Check the next seven days for your field or a nearby town.</p>
+    <p class="lead">Check the next seven days for your field. Search by town or PIN code in India or use your current location.</p>
   </header>
 
   <section class="weather-search">
-    <form action="{{ url_for('weather') }}" method="get">
-      <label for="weather-place">Place name or postal code</label>
+    <form action="{{ url_for('weather') }}" method="get" data-place-search="{{ url_for('place_suggestions') }}">
+      <label for="weather-place">Town or PIN code</label>
       <div class="weather-inputs">
-        <input id="weather-place" class="form-control" type="search" name="q" autocomplete="off"
-               value="{{ query|default('') }}" minlength="2" maxlength="80" placeholder="Nashik, India" required>
+        {{ place_input("weather-place", query|default("")) }}
         <button class="btn btn-success" type="submit">Find a place</button>
       </div>
+      <label class="search-scope"><input type="checkbox" name="scope" value="world"{% if worldwide %} checked{% endif %}> Include places outside India</label>
+      {{ locate_button(not query and not days and not message) }}
     </form>
+    {% if not query and not days and not message %}
+      <div class="popular-places">
+        <span>Popular searches in India</span>
+        {% for town in ("Nashik", "Pune", "Nagpur", "Indore", "Bengaluru", "Hyderabad") %}
+          <a href="{{ url_for('weather', q=town) }}">{{ town }}</a>
+        {% endfor %}
+      </div>
+    {% endif %}
     <details>
       <summary>Use field coordinates</summary>
       <form action="{{ url_for('weather') }}" method="get" class="weather-inputs">
@@ -45,13 +55,13 @@
         <ul class="list-group">
           {% for match in places %}
             <li class="list-group-item">
-              <a href="{{ url_for('weather', lat=match.latitude, lon=match.longitude, place=match.label) }}">{{ match.label }}</a>
+              <a href="{{ url_for('weather', lat=match.latitude, lon=match.longitude, place=match.label, scope='world' if worldwide else none) }}">{{ match.label }}</a>
               <small>({{ "%.4f"|format(match.latitude) }}, {{ "%.4f"|format(match.longitude) }})</small>
             </li>
           {% endfor %}
         </ul>
       {% else %}
-        <p>No locations matched. Try a nearby town, add a country, or use field coordinates.</p>
+        <p>No locations matched. Try a nearby town, a PIN code, or field coordinates. For other countries, enable “Include places outside India”.</p>
       {% endif %}
     </section>
   {% endif %}
@@ -102,6 +112,7 @@
   {% endif %}
 
   <p class="weather-source">Forecast by <a href="https://open-meteo.com/">Open-Meteo</a>.
-    Location search uses <a href="https://www.geonames.org/">GeoNames</a> via Open-Meteo.</p>
+    <a href="https://download.geonames.org/export/zip/">GeoNames</a> provides the PIN-to-district lookup.
+    Use field coordinates for a more local forecast than a PIN area estimate.</p>
 </main>
 {% endblock %}

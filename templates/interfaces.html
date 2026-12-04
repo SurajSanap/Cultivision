@@ -1,8 +1,35 @@
-{% macro number_field(name, label, placeholder, step="any", minimum=0, maximum=none, sample=none) -%}
-<label class="field" for="{{ name }}">
-  {{ label }}
+{% macro number_field(name, label, placeholder, step="any", minimum=0, maximum=none, sample=none, value="", suggestions=()) -%}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
   <input id="{{ name }}" name="{{ name }}" type="number" min="{{ minimum }}" step="{{ step }}"
          placeholder="{{ placeholder }}"{% if maximum is not none %} max="{{ maximum }}"{% endif %}
+         inputmode="{{ 'numeric' if step == '1' else 'decimal' }}" value="{{ value }}"
          {% if sample is not none %}data-sample="{{ sample }}" {% endif %}required>
-</label>
+  {% if suggestions %}
+    <div class="input-suggestions" data-number-suggestions hidden role="group" aria-label="Example values for {{ label }}">
+      {% for example in suggestions %}
+        <button type="button" data-set-number="{{ name }}" value="{{ example }}" aria-label="Enter {{ example }} for {{ label }}"
+                aria-pressed="{{ 'true' if value|string == example|string else 'false' }}">{{ example }}</button>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro place_input(id, query="") -%}
+<div class="place-control">
+  <input id="{{ id }}" class="form-control" type="search" name="q" value="{{ query }}"
+         placeholder="Town or PIN code" autocomplete="off" minlength="2" maxlength="80" required>
+  <ul id="{{ id }}-suggestions" class="place-suggestions" role="listbox" aria-label="Matching locations" hidden></ul>
+  <p class="sr-only" data-place-status role="status"></p>
+</div>
+{%- endmacro %}
+
+{% macro locate_button(auto=false) -%}
+<div class="location-action" data-location-action hidden>
+  <button type="button" class="button button-secondary" data-locate{% if auto %} data-auto-location{% endif %}>
+    <i class="fa fa-location-arrow" aria-hidden="true"></i> Use my location
+  </button>
+  <p class="form-note" data-location-status role="status"></p>
+</div>
 {%- endmacro %}

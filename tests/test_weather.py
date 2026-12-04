@@ -27,9 +27,9 @@ class WeatherTests(unittest.TestCase):
     @patch("utils.weather._request")
     def test_search_lists_each_matching_location(self, get_data):
         get_data.return_value = {"results": [
-            {"name": "Nashik", "admin1": "Maharashtra", "country": "India",
+            {"name": "Nashik", "admin1": "Maharashtra", "country": "India", "country_code": "IN",
              "latitude": 19.99727, "longitude": 73.79096},
-            {"name": "Nashik", "admin1": "Another region", "country": "India",
+            {"name": "Nashik", "admin1": "Another region", "country": "India", "country_code": "IN",
              "latitude": 20.63, "longitude": 73.24},
         ]}
         response = self.client.get("/weather", query_string={"q": "Nashik"})
@@ -38,6 +38,46 @@ class WeatherTests(unittest.TestCase):
         self.assertIn(b"Nashik, Another region, India", response.data)
         self.assertIn(b"lat=19.9973", response.data)
         self.assertEqual(get_data.call_args.kwargs["name"], "Nashik")
+        self.assertEqual(get_data.call_args.kwargs["countryCode"], "IN")
+        self.assertNotIn(b"data-auto-location", response.data)
+
+    @patch("utils.weather._request")
+    def test_live_suggestions_filter_to_india_unless_worldwide_is_selected(self, get_data):
+        get_data.return_value = {"results": [
+            {"name": "Hyderabad", "admin1": "Telangana", "country": "India", "country_code": "IN",
+             "latitude": 17.385, "longitude": 78.4867},
+            {"name": "Hyderabad", "admin1": "Sindh", "country": "Pakistan", "country_code": "PK",
+             "latitude": 25.396, "longitude": 68.3578},
+        ]}
+        local = self.client.get("/api/places?q=Hydera")
+        self.assertEqual(local.status_code, 200)
+        self.assertEqual(len(local.json), 1)
+        self.assertIn("Telangana", local.json[0]["label"])
+        self.assertIn("lat=17.385", local.json[0]["url"])
+        self.assertEqual(get_data.call_args.kwargs["countryCode"], "IN")
+        worldwide = self.client.get("/api/places?q=Hydera&scope=world")
+        self.assertEqual(len(worldwide.json), 2)
+        self.assertIn("scope=world", worldwide.json[1]["url"])
+        self.assertNotIn("countryCode", get_data.call_args.kwargs)
+
+    @patch("utils.weather._request")
+    def test_weather_start_shows_location_and_manual_options(self, get_data):
+        response = self.client.get("/weather")
+        self.assertIn(b"data-auto-location", response.data)
+        self.assertIn(b"Popular searches in India", response.data)
+        self.assertEqual(self.client.get("/api/places?q=N").json, [])
+        get_data.assert_not_called()
+
+    @patch("utils.weather._request")
+    def test_indian_pin_returns_a_labelled_area_forecast(self, get_data):
+        get_data.return_value = {"results": [
+            {"name": "Nashik", "admin1": "Maharashtra", "country": "India", "country_code": "IN",
+             "latitude": 19.99727, "longitude": 73.79096},
+        ]}
+        response = self.client.get("/api/places?q=422001")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("PIN 422001 area forecast", response.json[0]["label"])
+        self.assertEqual(get_data.call_args.kwargs["name"], "Nashik, Maharashtra")
 
     @patch("utils.weather._request", return_value={})
     def test_empty_search_can_recover(self, _):

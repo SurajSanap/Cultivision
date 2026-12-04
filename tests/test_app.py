@@ -74,6 +74,9 @@ class AppTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 400)
         self.assertIn(b"Temperature", response.data)
+        self.assertIn(b'id="nitrogen" name="nitrogen"', response.data)
+        self.assertIn(b'value="90"', response.data)
+        self.assertIn(b'data-set-number="temperature"', response.data)
 
     def test_fertilizer_matches_decimal_references(self):
         response = self.client.post("/fertilizer-predict", data={

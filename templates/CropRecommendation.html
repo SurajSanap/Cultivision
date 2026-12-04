@@ -12,21 +12,23 @@
 
   <div class="feature-layout">
     <form class="feature-panel" method="post" action="{{ url_for('crop_prediction') }}">
+      {% if form_error %}<p class="alert" role="alert">{{ form_error }}</p>{% endif %}
+      <p class="form-note input-intro">Tap a quick example to fill a box. Replace it with your field reading before using the result.</p>
       <fieldset>
         <legend>Soil readings</legend>
         <div class="field-grid">
-          {{ number_field("nitrogen", "Nitrogen (N)", 90, "1", sample=90) }}
-          {{ number_field("phosphorous", "Phosphorus (P)", 42, "1", sample=42) }}
-          {{ number_field("potassium", "Potassium (K)", 43, "1", sample=43) }}
-          {{ number_field("ph", "Soil pH", 6.5, maximum=14, sample=6.5) }}
+          {{ number_field("nitrogen", "Nitrogen (N)", "e.g. 90", "1", sample=90, value=values.get("nitrogen", ""), suggestions=(20, 50, 90)) }}
+          {{ number_field("phosphorous", "Phosphorus (P)", "e.g. 42", "1", sample=42, value=values.get("phosphorous", ""), suggestions=(25, 42, 65)) }}
+          {{ number_field("potassium", "Potassium (K)", "e.g. 43", "1", sample=43, value=values.get("potassium", ""), suggestions=(20, 43, 55)) }}
+          {{ number_field("ph", "Soil pH", "e.g. 6.5", maximum=14, sample=6.5, value=values.get("ph", ""), suggestions=(5.5, 6.5, 7.5)) }}
         </div>
       </fieldset>
       <fieldset>
         <legend>Growing conditions</legend>
         <div class="field-grid field-grid-three">
-          {{ number_field("temperature", "Temperature (°C)", 20.88, minimum=-273.15, sample=20.88) }}
-          {{ number_field("humidity", "Humidity (%)", 82, maximum=100, sample=82) }}
-          {{ number_field("rainfall", "Rainfall (mm)", 202.94, sample=202.94) }}
+          {{ number_field("temperature", "Temperature (°C)", "e.g. 25", minimum=-273.15, sample=20.88, value=values.get("temperature", ""), suggestions=(20, 25, 30)) }}
+          {{ number_field("humidity", "Humidity (%)", "e.g. 80", maximum=100, sample=82, value=values.get("humidity", ""), suggestions=(50, 70, 85)) }}
+          {{ number_field("rainfall", "Rainfall (mm)", "e.g. 200", sample=202.94, value=values.get("rainfall", ""), suggestions=(60, 120, 200)) }}
         </div>
       </fieldset>
       <div class="form-actions">

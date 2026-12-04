@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "interfaces.html" import place_input, locate_button %}
 
 {% block body %}
 <main class="container farm-home">
@@ -11,14 +12,14 @@
     <div class="farm-hero-content">
       <h1 id="farm-heading">Plan for the field <em>ahead.</em></h1>
       <p>Check your local forecast, compare crops for your growing conditions, and review your soil test.</p>
-      <form class="home-search" action="{{ url_for('weather') }}" method="get">
+      <form class="home-search" action="{{ url_for('weather') }}" method="get" data-place-search="{{ url_for('place_suggestions') }}">
         <label for="home-place">Check field weather</label>
-        <div>
+        <div class="home-search-bar">
           <i class="fa fa-map-marker" aria-hidden="true"></i>
-          <input id="home-place" type="search" name="q" placeholder="Town or postal code"
-                 autocomplete="off" minlength="2" maxlength="80" required>
+          {{ place_input("home-place") }}
           <button type="submit" class="button button-lime">Find forecast <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
         </div>
+        {{ locate_button() }}
       </form>
     </div>
   </section>

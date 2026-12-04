@@ -12,9 +12,11 @@
 
   <div class="feature-layout">
     <form class="feature-panel" method="post" action="{{ url_for('fertilizer_recommend') }}">
+      {% if form_error %}<p class="alert" role="alert">{{ form_error }}</p>{% endif %}
       <label class="field form-lead-field" for="crop">
         Crop you want to grow
         <select id="crop" name="cropname" required>
+          <option value="">Select a crop</option>
           {% for crop_name in crops %}
             <option value="{{ crop_name }}"{% if crop_name == selected_crop %} selected{% endif %}>{{ crop_name|capitalize }}</option>
           {% endfor %}
@@ -22,10 +24,11 @@
       </label>
       <fieldset>
         <legend>Soil test values</legend>
+        <p class="form-note input-intro">Quick examples fill a box for practice. Enter your own readings for a field comparison.</p>
         <div class="field-grid field-grid-three">
-          {{ number_field("nitrogen", "Nitrogen (N)", 50) }}
-          {{ number_field("phosphorous", "Phosphorus (P)", 35) }}
-          {{ number_field("potassium", "Potassium (K)", 40) }}
+          {{ number_field("nitrogen", "Nitrogen (N)", "e.g. 50", value=values.get("nitrogen", ""), suggestions=(20, 50, 100)) }}
+          {{ number_field("phosphorous", "Phosphorus (P)", "e.g. 35", value=values.get("phosphorous", ""), suggestions=(15, 35, 60)) }}
+          {{ number_field("potassium", "Potassium (K)", "e.g. 40", value=values.get("potassium", ""), suggestions=(20, 40, 60)) }}
         </div>
       </fieldset>
       <div class="form-actions">

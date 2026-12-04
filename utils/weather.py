@@ -1,7 +1,10 @@
+import csv
 from dataclasses import dataclass
 from datetime import date
-from functools import lru_cache
+from functools import cache, lru_cache
+import gzip
 import math
+from pathlib import Path
 from time import monotonic
 from urllib.parse import urlencode
 
@@ -9,6 +12,7 @@ import requests
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+POSTAL_INDEX = Path(__file__).resolve().parents[1] / "Data" / "india_postal_areas.csv.gz"
 DAILY_FIELDS = (
     "temperature_2m_min",
     "temperature_2m_max",
@@ -70,11 +74,32 @@ def _request(endpoint, **params):
     return _fetch_json(url, int(monotonic() // 900))
 
 
-def find_places(name):
-    data = _request(GEOCODING_URL, name=name, count=6, language="en")
+@cache
+def _postal_areas():
+    with gzip.open(POSTAL_INDEX, "rt", encoding="utf-8", newline="") as file:
+        return {row["pin"]: (row["district"], row["state"]) for row in csv.DictReader(file)}
+
+
+def find_places(name, *, worldwide=False):
+    if not worldwide and len(name) == 6 and name.isascii() and name.isdigit():
+        area = _postal_areas().get(name)
+        if not area:
+            return []
+        district, state = area
+        candidates = find_places(f"{district}, {state}")
+        return [
+            Place(f"{place.label} · PIN {name} area forecast", place.latitude, place.longitude)
+            for place in candidates[:1]
+        ]
+    params = {"name": name, "count": 6, "language": "en"}
+    if not worldwide:
+        params["countryCode"] = "IN"
+    data = _request(GEOCODING_URL, **params)
     places = []
     try:
         for item in data.get("results", []):
+            if not worldwide and item.get("country_code") != "IN":
+                continue
             lat, lon = coordinates(item["latitude"], item["longitude"])
             parts = (item["name"], item.get("admin1"), item.get("country"))
             label = ", ".join(dict.fromkeys(part for part in parts if part))

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added tappable input examples, India-first place suggestions, and optional browser geolocation for forecasts. #25 @SurajSanap
+
 - Redesigned the field tools and results with a new logo, saved themes, motion controls, and optional sound effects. #2 #4 @SurajSanap
 
 - Restored the crop, fertilizer, and pest workflows on Python 3.12. #10 @SurajSanap

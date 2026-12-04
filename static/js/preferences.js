@@ -112,7 +112,10 @@
     const fields = button.form.querySelectorAll("[data-sample]");
     button.hidden = false;
     button.addEventListener("click", () => {
-      for (const field of fields) field.value = field.dataset.sample;
+      for (const field of fields) {
+        field.value = field.dataset.sample;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }
       fields[0].focus();
       button.form.querySelector("[data-example-status]").textContent = "Sample field values loaded. You can edit any value.";
       void playSound("confirm");

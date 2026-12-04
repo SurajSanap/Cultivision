@@ -87,6 +87,18 @@ search. The default public API is for non-commercial use and follows the
 [Open-Meteo terms](https://open-meteo.com/en/terms). The application sends the
 searched place name or selected coordinates to Open-Meteo.
 
+Place suggestions default to Indian towns and PIN codes. Field Weather can ask
+the browser for location once per tab. If permission is granted, the app sends
+coordinates rounded to three decimal places when requesting the forecast.
+Search and manual coordinate entry are available from the same page.
+Indian PIN codes use a bundled district index derived from the
+[GeoNames India postal export](https://download.geonames.org/export/zip/), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A PIN gives a district
+area forecast. Use coordinates for a more local forecast. To refresh the index,
+download `IN.zip` from GeoNames and run `python scripts/build_india_postal_index.py IN.zip`.
+Example values on crop and soil forms are editable and intended for trying
+the tool. Enter your own measurements for a field decision.
+
 The crop shortlist ranks options with the shipped model and compares the
 entered values with the middle half of observed values for each candidate in
 `Data/crop_recommendation.csv`. Inputs beyond the full observed dataset range

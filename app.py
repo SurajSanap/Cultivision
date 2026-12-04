@@ -7,7 +7,7 @@ from functools import cache
 from importlib import import_module
 from pathlib import Path
 
-from flask import Flask, render_template, request
+from flask import Flask, jsonify, render_template, request, url_for
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
@@ -114,7 +114,7 @@ def fertilizer_recommend():
     crop_name = request.form.get("cropname", "")
     reference = nutrient_references().get(crop_name)
     if reference is None:
-        return error("Choose a crop from the fertilizer form.", 400)
+        return fertilizer_form("Choose a crop from the fertilizer form.", 400)
     try:
         measured = (
             form_number("nitrogen", "nitrogen", Decimal),
@@ -122,7 +122,7 @@ def fertilizer_recommend():
             form_number("potassium", "potassium", Decimal),
         )
     except ValueError as exc:
-        return error(str(exc), 400)
+        return fertilizer_form(str(exc), 400)
 
     results = []
     for nutrient, target, actual in zip("NPK", reference, measured):
@@ -154,7 +154,7 @@ def crop_prediction():
             "rainfall": form_number("rainfall", "Rainfall"),
         }
     except ValueError as exc:
-        return error(str(exc), 400)
+        return render_template("CropRecommendation.html", values=request.form, form_error=str(exc)), 400
     try:
         candidates, outside_dataset = assess_crops(crop_model(), features)
     except Exception:
@@ -171,15 +171,21 @@ def index():
 
 @app.get("/CropRecommendation.html")
 def crop():
-    return render_template("CropRecommendation.html")
+    return render_template("CropRecommendation.html", values={})
 
 
 @app.get("/FertilizerRecommendation.html")
 def fertilizer():
+    return fertilizer_form()
+
+
+def fertilizer_form(form_error=None, status=200):
+    submitted = request.form if form_error else {}
+    selected_crop = submitted.get("cropname") if form_error else request.args.get("crop")
     return render_template(
         "FertilizerRecommendation.html", crops=nutrient_references(),
-        selected_crop=request.args.get("crop"),
-    )
+        selected_crop=selected_crop, values=submitted, form_error=form_error,
+    ), status
 
 
 @app.get("/PesticideRecommendation.html")
@@ -196,6 +202,7 @@ def chatbot():
 @app.get("/weather")
 def weather():
     query = request.args.get("q", "").strip()
+    worldwide = request.args.get("scope") == "world"
     try:
         if "lat" in request.args or "lon" in request.args:
             latitude, longitude = coordinates(request.args.get("lat"), request.args.get("lon"))
@@ -203,20 +210,46 @@ def weather():
             days, timezone = fetch_forecast(latitude, longitude)
             return render_template(
                 "weather.html", place=place, days=days, timezone=timezone,
-                precipitation=precipitation_total(days),
+                precipitation=precipitation_total(days), worldwide=worldwide,
             )
         if query:
             if not 2 <= len(query) <= 80:
                 raise ValueError("Enter a place name or postal code with 2 to 80 characters.")
-            return render_template("weather.html", query=query, places=find_places(query))
+            return render_template(
+                "weather.html", query=query, places=find_places(query, worldwide=worldwide),
+                worldwide=worldwide,
+            )
     except ValueError as exc:
-        return render_template("weather.html", query=query[:80], message=str(exc)), 400
+        return render_template("weather.html", query=query[:80], message=str(exc), worldwide=worldwide), 400
     except WeatherUnavailable as exc:
         app.logger.warning("Weather request failed: %s", exc)
         return render_template(
-            "weather.html", query=query, message="The forecast service is temporarily unavailable. Try again later.",
+            "weather.html", query=query, worldwide=worldwide,
+            message="The forecast service is temporarily unavailable. Try again later.",
         ), 503
-    return render_template("weather.html")
+    return render_template("weather.html", worldwide=worldwide)
+
+
+@app.get("/api/places")
+def place_suggestions():
+    query = request.args.get("q", "").strip()
+    worldwide = request.args.get("scope") == "world"
+    if len(query) < 2:
+        return jsonify([])
+    if len(query) > 80:
+        return jsonify(error="Use a place name or postal code with up to 80 characters."), 400
+    try:
+        places = find_places(query, worldwide=worldwide)
+    except WeatherUnavailable:
+        return jsonify(error="Live suggestions are temporarily unavailable."), 503
+    return jsonify([
+        {
+            "label": match.label,
+            "url": url_for("weather", lat=match.latitude, lon=match.longitude, place=match.label,
+                           scope="world" if worldwide else None),
+        }
+        for match in places
+    ])
 
 
 if __name__ == "__main__":

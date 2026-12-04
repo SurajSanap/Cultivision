@@ -191,7 +191,7 @@ img { display: block; max-width: 100%; }
 .farm-hero p { max-width: 36ch; margin-top: 1.35rem; color: #e1ecdf; font-size: clamp(.96rem, 1.35vw, 1.09rem); }
 .home-search { margin-top: 1.45rem; }
 .home-search label { display: block; margin-bottom: .38rem; color: #fffdf0; font-size: .84rem; font-weight: 790; }
-.home-search > div {
+.home-search-bar {
   display: flex;
   gap: .4rem;
   align-items: center;
@@ -201,9 +201,10 @@ img { display: block; max-width: 100%; }
   border-radius: .9rem;
   background: #142a1ce8;
 }
-.home-search > div > i { margin-inline: .55rem .18rem; color: #d8efa0; }
+.home-search-bar > i { margin-inline: .55rem .18rem; color: #d8efa0; }
 .home-search input {
   flex: 1 1 0;
+  margin: 0;
   min-width: 0;
   padding: .5rem 0;
   border: 0;
@@ -357,6 +358,66 @@ img { display: block; max-width: 100%; }
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: 1.15rem; }
 .form-note { margin: .65rem 0 0; color: var(--muted); font-size: .84rem; }
 .form-note:empty { margin: 0; }
+.input-intro { margin: 0 0 .75rem; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.input-suggestions, .popular-places { display: flex; flex-wrap: wrap; gap: .28rem; margin-top: .4rem; }
+.input-suggestions button, .popular-places a {
+  display: inline-grid;
+  min-height: 2.12rem;
+  min-width: 2.35rem;
+  place-items: center;
+  padding: .26rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: .48rem;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-size: .81rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+.input-suggestions button:hover, .input-suggestions button[aria-pressed="true"], .popular-places a:hover { background: var(--active); }
+.popular-places { margin-top: .85rem; }
+.popular-places span { flex-basis: 100%; color: var(--muted); font-size: .8rem; }
+.place-control { position: relative; flex: 1 1 10rem; min-width: 0; }
+.home-search-bar .place-control { flex: 1 1 0; }
+.place-suggestions {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + .32rem) 0 auto;
+  max-height: 16rem;
+  overflow: auto;
+  margin: 0;
+  padding: .25rem;
+  border: 1px solid var(--line);
+  border-radius: .65rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+.home-search .place-suggestions { inset: auto -.5rem calc(100% + .5rem) -1rem; }
+.place-suggestions a {
+  display: block;
+  padding: .56rem .5rem;
+  border-radius: .4rem;
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.place-suggestions a:hover, .place-suggestions a[aria-selected="true"] { background: var(--active); }
+.search-scope { margin-top: .7rem; }
+.search-scope input { accent-color: var(--accent); }
+.location-action { margin-top: .65rem; }
+.location-action button { min-height: 2.5rem; }
+.home-search .location-action .button { background: #122a1fe5; border-color: #c6d6a966; color: #fffdf0; }
+.home-search .location-action .form-note { color: #e1ecdf; }
 .form-lead-field { margin-bottom: .9rem; }
 .alert {
   margin-block: .9rem;
@@ -491,7 +552,7 @@ summary::marker { color: var(--accent); }
   .farm-hero p { margin-top: .8rem; }
   .home-search { margin-top: .8rem; }
   .home-search .button { gap: .3rem; padding-inline: .55rem; font-size: .8rem; }
-  .home-search > div > i { margin-inline: .25rem .06rem; }
+  .home-search-bar > i { margin-inline: .25rem .06rem; }
   .farm-tools { padding-block: 1.4rem 1.7rem; }
   .tool-grid { gap: .55rem; }
   .tool-card { padding: .8rem; }
@@ -500,7 +561,7 @@ summary::marker { color: var(--accent); }
 }
 
 @media (max-width: 23rem) {
-  .home-search > div { position: relative; flex-wrap: wrap; gap: .25rem; }
+  .home-search-bar { position: relative; flex-wrap: wrap; gap: .25rem; }
   .home-search .button { flex-basis: 100%; margin-top: .15rem; }
   .field-grid-three { grid-template-columns: 1fr; }
 }

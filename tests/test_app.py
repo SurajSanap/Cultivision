@@ -8,6 +8,10 @@ from PIL import Image
 from app import app, pest_input
 
 ROOT = Path(__file__).resolve().parents[1]
+CROP_SAMPLE = {
+    "nitrogen": 90, "phosphorous": 42, "potassium": 43, "temperature": 20.88,
+    "humidity": 82, "ph": 6.5, "rainfall": 202.94,
+}
 
 
 class AppTests(unittest.TestCase):
@@ -29,12 +33,22 @@ class AppTests(unittest.TestCase):
             self.assertIn(path, guide.data)
 
     def test_crop_model_predicts_from_dataset_row(self):
-        response = self.client.post("/crop_prediction", data={
-            "nitrogen": 90, "phosphorous": 42, "potassium": 43, "temperature": 20.88,
-            "humidity": 82, "ph": 6.5, "rainfall": 202.94,
-        })
+        response = self.client.post("/crop_prediction", data=CROP_SAMPLE)
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"img/crop/rice.jpg", response.data)
+        self.assertEqual(response.data.count(b"class=\"field-guide-card crop-option\""), 3)
+        self.assertIn(b"Middle 50% of values in 100 rice records", response.data)
+        self.assertNotIn(b"Some entries fall outside the dataset", response.data)
+
+    def test_crop_flags_unseen_conditions(self):
+        response = self.client.post("/crop_prediction", data=dict(CROP_SAMPLE, rainfall=400))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Some entries fall outside the dataset", response.data)
+        self.assertIn(b"400 entered", response.data)
+
+    def test_fertilizer_form_can_select_crop_from_shortlist(self):
+        response = self.client.get("/FertilizerRecommendation.html?crop=rice")
+        self.assertIn(b'<option value="rice" selected>', response.data)
 
     def test_crop_rejects_nonfinite_input(self):
         response = self.client.post("/crop_prediction", data={

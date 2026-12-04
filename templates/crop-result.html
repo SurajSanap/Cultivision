@@ -1,17 +1,68 @@
 {% extends 'layout.html' %}
 
 {% block nav %}
-<li><a href="index.html">Home</a></li>
-<li><a href="CropRecommendation.html" class="active">Crop</a></li>
-<li><a href="FertilizerRecommendation.html">Fertilizer</a></li>
-<li><a href="PesticideRecommendation.html">Pesticide</a></li>
+<li><a href="{{ url_for('index') }}">Home</a></li>
+<li><a href="{{ url_for('crop') }}" class="active" aria-current="page">Crop</a></li>
+<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
+<li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
+<li><a href="{{ url_for('weather') }}">Weather</a></li>
+<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
 {% endblock %}
 
+{% macro measurement(value) %}{{ ("%.3f"|format(value)).rstrip("0").rstrip(".") }}{% endmacro %}
 
 {% block body %}
-<h1 class="text-center" style="margin-top:5%;">
-    <b>You should grow <span class="gold-text"><i> {{ prediction }} </i></span>in your farm</b>
-    <br><br>
-    <img src="{{url_for('static',filename=pred)}}" width="780px" height="450px" alt={{prediction}}>
-</h1>
+<main class="container field-guide">
+  <h2>Crop shortlist</h2>
+  <p class="lead">Compare your field values with records for the three highest-ranked crops.</p>
+  <p>Scores show how the model ranks the crops it knows. Use them to guide a conversation about local growing conditions.</p>
+
+  {% if outside_dataset %}
+    <section class="alert alert-warning" aria-labelledby="outside-dataset">
+      <h3 id="outside-dataset">Some entries fall outside the dataset</h3>
+      <p>Double-check these values. The model has less evidence for conditions outside these ranges.</p>
+      <ul>
+        {% for item in outside_dataset %}
+          <li>{{ item.label }}{% if item.unit %} ({{ item.unit }}){% endif %}:
+            {{ measurement(item.field_value) }} entered ·
+            {{ measurement(item.lower) }} to {{ measurement(item.upper) }} observed
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <ol class="field-guide-grid crop-shortlist">
+    {% for crop in candidates %}
+      <li class="field-guide-card crop-option">
+        <img src="{{ url_for('static', filename='img/crop/' ~ crop.key ~ '.jpg') }}"
+             alt="" width="320" height="180"{% if not loop.first %} loading="lazy"{% endif %}>
+        <h3>{{ crop.name }}</h3>
+        <p>Model score <strong>{{ "%.1f"|format(crop.score * 100) }}%</strong></p>
+        <details{% if loop.first %} open{% endif %}>
+          <summary>Compare growing conditions</summary>
+          <table class="table">
+            <caption>Middle 50% of values in {{ crop.row_count }} {{ crop.name|lower }} records</caption>
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">Your field</th><th scope="col">Dataset range</th></tr>
+            </thead>
+            <tbody>
+              {% for item in crop.comparisons %}
+                <tr>
+                  <th scope="row">{{ item.label }}{% if item.unit %} ({{ item.unit }}){% endif %}</th>
+                  <td>{{ measurement(item.field_value) }}</td>
+                  <td>{{ measurement(item.lower) }}–{{ measurement(item.upper) }}<small>{{ item.match }}</small></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </details>
+        <a href="{{ url_for('fertilizer', crop='pigeonpea' if crop.key == 'pigeonpeas' else crop.key) }}">Compare soil nutrients for {{ crop.name|lower }}</a>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <p>Source: the bundled Crop Recommendation dataset. It leaves the nutrient measurement units and rainfall period unspecified. Confirm the crop and planting season with local advice.</p>
+  <a class="btn btn-success" href="{{ url_for('crop') }}">Enter new field values</a>
+</main>
 {% endblock %}

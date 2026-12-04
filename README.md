@@ -11,22 +11,15 @@
 
 ## Objective
 * Implement precision agriculture to guide farmers in crop selection and increase productivity.
-* Propose an ensemble model using SVM, Random Forest, Naive Bayes, and kNN for accurate crop recommendation.
+* Compare growing conditions with the crop dataset using a verified crop model.
 * Recommend fertilizers based on N, P, K values and crop types.
 * Suggest possible pest matches from photos and guide growers through verification.
 
 ## Methodology
 ### Crop Recommendation
-1. Acquire Dataset
-2. Input Values
-3. Train ML Model & Create .pkl file
-    1. Ensemble Technique with Majority Voting
-        1. SVM
-        2. Random Forest
-        3. Naive Bayes
-        4. kNN
-4. Crop Recommendation
-    1. Load .pkl model file for crop recommendation.
+1. Train Gaussian Naive Bayes on the historical training rows.
+2. Evaluate against the same held-out rows used by the previous voting model.
+3. Compare a grower's field values with observed crop ranges.
 
 ### Fertilizer Recommendation
 1. Acquire Dataset
@@ -40,21 +33,31 @@
 4. Dictionary-based Suggestions from Verified Sources.
 
 ## Pest photo identification
-1. Acquire Data
-    1. Image Scraping from Google Images
-    2. Provide Pest Labels
-2. Data Cleaning & Augmentation
-    1. Remove Unnecessary Content
-    2. Augment Dataset for Variability
-3. DL Model Creation
-4. Display ranked matches and verification steps.
+The current checkpoint uses ImageNet EfficientNetV2B0 features and a logistic
+classification head. It groups exact copies, filename variants, and visually
+similar photos before the internal split. Training also included 126 publicly
+licensed iNaturalist photos from 2020–2024.
 
-Run `python scripts/audit_pest_data.py` to check for exact image copies. The
-bundled data has 3,001 training files and 500 validation files. Of the
-validation files, 389 have byte-identical training counterparts. Training also
-used the validation split to select the checkpoint. Field accuracy still needs
-an independently labeled set of field observations. The audit detects exact
-copies by SHA-256 and omits visual near-duplicates.
+On 32 separately sampled 2025 Indian photos covering six groups, the current
+model matched 13 first and 21 in its top three. The legacy model matched 5 first
+and 10 in its top three on the same photos. The benchmark is small and coverage
+varies by group. Treat the photo tool as a shortlist to verify with field
+observations and local agricultural advice.
+
+See `Data/pest_model_benchmark.json` for the comparison and
+`Data/pest_training_observations.json` and `Data/pest_field_observations.json`
+for photo attribution and licenses from [iNaturalist](https://www.inaturalist.org/).
+The legacy archive audit reports 389 exact training copies among 500
+validation files when run with `python scripts/audit_pest_data.py`.
+
+Reproduce training and the separate field evaluation from the repository root.
+
+```sh
+python -m scripts.fetch_pest_observations work/pest-training --manifest Data/pest_training_observations.json
+python -m scripts.train_pest_transfer --backbone EfficientNetV2B0 --extra-manifest work/pest-training/manifest.json --output work/pest-retrained.keras
+python -m scripts.fetch_pest_observations work/pest-test --manifest Data/pest_field_observations.json
+python -m scripts.evaluate_pest_transfer --manifest work/pest-test/manifest.json --candidate pest_transfer.keras
+```
 
 ## Conclusion
 The solution aims to enhance farmer productivity, reduce soil degradation, and provide informed advice on fertilizers and crop selection. It addresses the critical issue of pest control, benefitting both farmers and the environment.
@@ -100,7 +103,7 @@ Example values on crop and soil forms are editable and intended for trying
 the tool. Enter your own measurements for a field decision.
 
 Use **Print or save result** to keep a copy of a crop shortlist, soil
-comparison, or forecast. The browser can save the print view as a PDF.
+comparison, pest photo result, or forecast. The browser can save the print view as a PDF.
 
 The crop shortlist ranks options with the shipped model and compares the
 entered values with the middle half of observed values for each candidate in
@@ -114,5 +117,3 @@ correct label for 328 of 330 rows in the original holdout, compared with 324
 for the previous voting ensemble. This benchmark measures the bundled dataset.
 Use `python crop_model.py` to reproduce training and the metrics in
 `Data/crop_model_benchmark.json`.
-
-The optional pest training script uses `matplotlib` for its training plots.

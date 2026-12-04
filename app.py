@@ -9,21 +9,18 @@ from importlib import import_module
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request, url_for
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from utils.crop_evidence import assess_crops
 from utils.fertilizer import fertilizer_dict
+from utils.pest_images import PEST_NAMES, transfer_pixels
 from utils.weather import WeatherUnavailable, coordinates, fetch_forecast, find_places, precipitation_total
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
 ROOT = Path(__file__).resolve().parent
-PEST_NAMES = (
-    "aphids", "armyworm", "beetle", "bollworm", "earthworm",
-    "grasshopper", "mites", "mosquito", "sawfly", "stem borer",
-)
 PEST_FORMATS = ("GIF", "JPEG", "PNG")
 MAX_IMAGE_PIXELS = 25_000_000
 
@@ -32,7 +29,13 @@ MAX_IMAGE_PIXELS = 25_000_000
 def pest_model():
     from keras.models import load_model
 
-    return load_model(ROOT / "best_model.keras", compile=False)
+    return load_model(ROOT / "pest_transfer.keras", compile=False)
+
+
+@cache
+def pest_benchmark():
+    with (ROOT / "Data/pest_model_benchmark.json").open(encoding="utf-8") as report:
+        return json.load(report)
 
 
 @cache
@@ -83,16 +86,10 @@ def request_too_large(_):
 
 
 def pest_input(stream):
-    import numpy as np
-
     with Image.open(stream, formats=PEST_FORMATS) as image:
         if image.width * image.height > MAX_IMAGE_PIXELS:
             raise Image.DecompressionBombError
-        # Match the training generator's RGB inputs and pixel scaling.
-        resized = ImageOps.exif_transpose(image).convert("RGB").resize(
-            (64, 64), Image.Resampling.NEAREST
-        )
-    return np.asarray(resized, dtype=np.float32)[None, ...] / 255.0
+        return transfer_pixels(image)[None, ...]
 
 
 @app.post("/predict")
@@ -113,7 +110,10 @@ def predict():
     except Exception:
         app.logger.exception("Pest model could not make a prediction")
         return error("Pest identification is temporarily unavailable.", 503)
-    return render_template("pest-result.html", candidates=[name.capitalize() for name, _ in ranked[:3]])
+    return render_template(
+        "pest-result.html", candidates=[name.capitalize() for name, _ in ranked[:3]],
+        benchmark=pest_benchmark(),
+    )
 
 
 @app.post("/fertilizer-predict")
@@ -200,7 +200,7 @@ def fertilizer_form(form_error=None, status=200):
 
 @app.get("/PesticideRecommendation.html")
 def pesticide():
-    return render_template("PesticideRecommendation.html")
+    return render_template("PesticideRecommendation.html", benchmark=pest_benchmark())
 
 
 @app.get("/chatbot.html")

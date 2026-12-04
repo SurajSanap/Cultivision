@@ -1,4 +1,5 @@
 {% extends "layout.html" %}
+{% from "interfaces.html" import chart_bar, print_result %}
 {% block title %}Pest photo results | Cultivision{% endblock %}
 
 {% block body %}
@@ -6,7 +7,7 @@
   <header class="feature-heading">
     <span class="tool-icon tool-icon-pests"><i class="fa fa-camera" aria-hidden="true"></i></span>
     <h1>Possible matches</h1>
-    <p class="lead">Use the photo to narrow down what to check in the field.</p>
+    <p class="lead">Use the photo matches as a starting point for field inspection. Confirm the organism before treating the crop.</p>
   </header>
 
   <div class="feature-layout">
@@ -32,6 +33,17 @@
   </section>
   </div>
 
-  <a class="button" href="{{ url_for('pesticide') }}">Check another photo</a>
+  <figure class="feature-panel result-chart" aria-labelledby="pest-benchmark">
+    <figcaption id="pest-benchmark">Performance on a separate photo sample</figcaption>
+    {{ chart_bar("First match", "%s of %s"|format(benchmark.field.updated.first, benchmark.field.photos),
+      benchmark.field.updated.first / benchmark.field.photos * 100) }}
+    {{ chart_bar("First three", "%s of %s"|format(benchmark.field.updated.top_three, benchmark.field.photos),
+      benchmark.field.updated.top_three / benchmark.field.photos * 100, "reference") }}
+    <p class="form-note">The sample covered {{ benchmark.field.groups }} groups in India. Accuracy varies by group and photo conditions.</p>
+  </figure>
+  <div class="form-actions">
+    <a class="button" href="{{ url_for('pesticide') }}">Check another photo</a>
+    {{ print_result() }}
+  </div>
 </main>
 {% endblock %}

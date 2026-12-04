@@ -95,16 +95,15 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn(b"Choose a crop", response.data)
 
-    def test_pest_inputs_match_training_scale_and_channel_order(self):
+    def test_pest_inputs_match_training_scale_and_preserve_aspect_ratio(self):
         image = io.BytesIO()
-        Image.new("RGB", (8, 8), (255, 0, 32)).save(image, "PNG")
+        Image.new("RGB", (8, 4), (255, 0, 32)).save(image, "PNG")
         image.seek(0)
         pixels = pest_input(image)
-        self.assertEqual(pixels.shape, (1, 64, 64, 3))
+        self.assertEqual(pixels.shape, (1, 160, 160, 3))
         self.assertEqual(str(pixels.dtype), "float32")
-        self.assertEqual(pixels[0, 0, 0, 0], 1.0)
-        self.assertEqual(pixels[0, 0, 0, 1], 0.0)
-        self.assertAlmostEqual(pixels[0, 0, 0, 2], 32 / 255)
+        self.assertEqual(pixels[0, 80, 80].tolist(), [255, 0, 32])
+        self.assertEqual(pixels[0, 0, 0].tolist(), [128, 128, 128])
 
     def test_pest_model_accepts_a_dataset_photo(self):
         sample = sorted((ROOT / "Data/test/aphids").glob("*.jpg"))[0]
@@ -113,6 +112,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Possible matches", response.data)
         self.assertIn(b"Confirm before treating the crop", response.data)
+        self.assertIn(b"13 of 32", response.data)
+        self.assertIn(b"21 of 32", response.data)
         rankings = response.data.split(b'<ol class="pest-matches">', 1)[1].split(b"</ol>", 1)[0]
         self.assertEqual(rankings.count(b"<li>"), 3)
         self.assertNotIn(b"Recommended Products", response.data)

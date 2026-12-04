@@ -29,7 +29,9 @@
     <aside id="model-data" class="feature-panel info-card" aria-labelledby="model-data-title">
       <h2 id="model-data-title">Model and dataset</h2>
       <p>The model ranks ten groups and can suggest matches for organisms outside those groups. Use the result to decide what to inspect and share with an agricultural adviser.</p>
-      <p>An audit found exact training copies for 389 of 500 validation images. Independent field accuracy remains unverified.</p>
+      <p>On {{ benchmark.field.photos }} separate Indian photos across {{ benchmark.field.groups }} groups,
+        the expected group appeared in the first three results for {{ benchmark.field.updated.top_three }} photos.
+        Field accuracy across all ten groups still needs validation.</p>
       <a class="text-link" href="{{ url_for('chatbot') }}">Read the field guide <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
     </aside>
   </div>

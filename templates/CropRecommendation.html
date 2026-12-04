@@ -23,14 +23,13 @@
     border-radius: 25px;
     padding: 10px 10px;
   ">
-  <form method="POST" action="/crop_prediction">
+  <form method="POST" action="{{ url_for('crop_prediction') }}">
     <div class="form-group">
       <label for="Nitrogen" style="font-size: 17px"><b>Nitrogen (ratio)</b></label>
       <input
         type="number"
         class="form-control"
         id="Nitrogen"
-        max = "100"
         min = "0"
         name="nitrogen"
         placeholder="Enter the value (example:50)"
@@ -40,12 +39,11 @@
     </div>
     <div class="form-group">
       <label for="Phosphorous" style="font-size: 17px"
-        ><b>Phosphorous (ratio)</b></label>
+        ><b>Phosphorus (ratio)</b></label>
       <input
         type="number"
         class="form-control"
         id="Phosphorous"
-        max = "100"
         min = "0"
         name="phosphorous"
         placeholder="Enter the value (example:50)"
@@ -61,7 +59,6 @@
         class="form-control"
         id="Potassium"
         name="potassium"
-        max = "100"
         min = "0"
         placeholder="Enter the value (example:50)"
         style="font-weight: bold"
@@ -103,8 +100,7 @@
         type="number"
         class="form-control"
         id="Temperature"
-        max = "100"
-        min = "0"
+        min = "-273.15"
         step="0.01"
         name="temperature"
         placeholder="Enter the value"

@@ -27,8 +27,9 @@
   "
 >
     <section>
-            <form action="/predict" method="post" enctype="multipart/form-data" onsubmit="showloading()">
-                <input type="file" name="image" class="upload" style="font-size: 15px;">
+            <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" onsubmit="showloading()">
+                <input type="file" name="image" class="upload" style="font-size: 15px;"
+                       accept="image/png,image/jpeg,image/gif" aria-label="Pest photo" required>
                 <br>
                 <input type="submit" value="Predict" style="color: #c79c60; font-weight: bold;
                 background-color: black;

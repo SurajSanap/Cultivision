@@ -8,3 +8,4 @@
 - Added a three-crop shortlist with comparisons grounded in the bundled dataset. #13 @SurajSanap
 - Added pest photo verification steps and a reproducible audit of overlapping training images. #17 @SurajSanap
 - Made navigation and field tools accessible from narrow screens without JavaScript. #8 @SurajSanap
+- Stopped tracking generated Python bytecode so running the app keeps the checkout clean. #22 @SurajSanap

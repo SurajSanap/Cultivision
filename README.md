@@ -106,5 +106,10 @@ are flagged on the result page. The comparison is based on 2,200 records
 covering 22 crops. The source CSV leaves the rainfall period and nutrient
 measurement units unspecified.
 
-The optional training scripts use additional dependencies. Install `pandas`
-for crop training and `matplotlib` for plotting pest training results.
+The shipped crop model is trained with Gaussian Naive Bayes. It selected the
+correct label for 328 of 330 rows in the original holdout, compared with 324
+for the previous voting ensemble. This benchmark measures the bundled dataset.
+Use `python crop_model.py` to reproduce training and the metrics in
+`Data/crop_model_benchmark.json`.
+
+The optional pest training script uses `matplotlib` for its training plots.

@@ -1,14 +1,5 @@
 {% extends 'layout.html' %}
 
-{% block nav %}
-<li><a href="{{ url_for('index') }}">Home</a></li>
-<li><a href="{{ url_for('crop') }}" class="active" aria-current="page">Crop</a></li>
-<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
-<li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
-<li><a href="{{ url_for('weather') }}">Weather</a></li>
-<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
-{% endblock %}
-
 {% macro measurement(value) %}{{ ("%.3f"|format(value)).rstrip("0").rstrip(".") }}{% endmacro %}
 
 {% block body %}

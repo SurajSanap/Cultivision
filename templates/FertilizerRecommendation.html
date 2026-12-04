@@ -1,23 +1,15 @@
 {% extends "layout.html" %}
 
-{% block nav %}
-<li><a href="index.html">Home</a></li>
-<li><a href="CropRecommendation.html">Crop</a></li>
-<li><a href="FertilizerRecommendation.html" class="active">Fertilizer</a></li>
-<li><a href="PesticideRecommendation.html">Pest ID</a></li>
-{% endblock %}
-
 {% block body %}
 <br /><br />
 <h2 style="text-align: center; margin: 0px; color: black">
-  <b>Get informed advice on fertilizer based on soil</b>
+  <b>Compare soil nutrients</b>
 </h2>
 <br />
 
 <div
   style="
-    width: 350px;
-    height: 40rem;
+    width: min(100%, 420px);
     margin: 0px auto;
     color: black;
     border-radius: 25px;
@@ -88,8 +80,7 @@
     </div>
 
 
-    <div class="d-flex justify-content-center">
-      &emsp;&emsp;&emsp;&emsp;&emsp;&emsp;&emsp;
+    <div class="form-actions">
       <button type="submit"
         style="color: #c79c60; font-weight: bold;
          background-color: black;

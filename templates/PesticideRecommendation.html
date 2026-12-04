@@ -1,14 +1,5 @@
 {% extends "layout.html" %}
 
-{% block nav %}
-<li><a href="{{ url_for('index') }}">Home</a></li>
-<li><a href="{{ url_for('crop') }}">Crop</a></li>
-<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
-<li><a href="{{ url_for('pesticide') }}" class="active" aria-current="page">Pest ID</a></li>
-<li><a href="{{ url_for('weather') }}">Weather</a></li>
-<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
-{% endblock %}
-
 {% block body %}
 <main class="container field-guide">
   <h2>Identify a possible pest</h2>

@@ -1,14 +1,5 @@
 {% extends "layout.html" %}
 
-{% block nav %}
-<li><a href="{{ url_for('index') }}">Home</a></li>
-<li><a href="{{ url_for('crop') }}">Crop</a></li>
-<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
-<li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
-<li><a href="{{ url_for('weather') }}" class="active" aria-current="page">Weather</a></li>
-<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
-{% endblock %}
-
 {% macro value(amount, pattern) %}{{ pattern|format(amount) if amount is not none else "Unavailable" }}{% endmacro %}
 
 {% block body %}

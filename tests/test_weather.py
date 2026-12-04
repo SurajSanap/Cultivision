@@ -93,6 +93,8 @@ class WeatherTests(unittest.TestCase):
         self.assertIn(b"Asia/Kolkata", response.data)
         self.assertIn(b"5.5 mm", response.data)
         self.assertIn(b"4.19", response.data)
+        self.assertIn(b"Daily precipitation", response.data)
+        self.assertEqual(response.data.count(b'class="rain-fill"'), 7)
         self.assertEqual(get_data.call_args.kwargs["forecast_days"], 7)
         self.assertEqual(get_data.call_args.kwargs["latitude"], 19.9973)
 

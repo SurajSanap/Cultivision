@@ -33,3 +33,19 @@
   <p class="form-note" data-location-status role="status"></p>
 </div>
 {%- endmacro %}
+
+{% macro print_result() -%}
+<button class="button button-secondary" type="button" data-print-result hidden>
+  <i class="fa fa-print" aria-hidden="true"></i> Print or save result
+</button>
+{%- endmacro %}
+
+{% macro chart_bar(label, shown, percent, variant="") -%}
+<div class="chart-row">
+  <span class="chart-label">{{ label }}</span>
+  <span class="chart-track" aria-hidden="true">
+    <span class="chart-fill{% if variant %} chart-fill-{{ variant }}{% endif %}" style="--bar-width: {{ '%.2f'|format(percent) }}%"></span>
+  </span>
+  <strong>{{ shown }}</strong>
+</div>
+{%- endmacro %}

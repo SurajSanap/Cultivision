@@ -173,4 +173,20 @@
 
   for (const form of document.querySelectorAll("[data-place-search]")) connectPlaceSearch(form);
   for (const action of document.querySelectorAll("[data-location-action]")) connectLocation(action);
+  const print = document.querySelector("[data-print-result]");
+  if (print) {
+    print.hidden = false;
+    const expanded = new Set();
+    window.addEventListener("beforeprint", () => {
+      for (const detail of document.querySelectorAll(".crop-shortlist details:not([open])")) {
+        expanded.add(detail);
+        detail.open = true;
+      }
+    });
+    window.addEventListener("afterprint", () => {
+      for (const detail of expanded) detail.open = false;
+      expanded.clear();
+    });
+    print.addEventListener("click", () => window.print());
+  }
 })();

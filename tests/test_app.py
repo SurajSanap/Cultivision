@@ -56,6 +56,8 @@ class AppTests(unittest.TestCase):
         self.assertIn(b"img/crop/rice.jpg", response.data)
         self.assertEqual(response.data.count(b"class=\"field-guide-card crop-option\""), 3)
         self.assertIn(b"Middle 50% of values in 100 rice records", response.data)
+        self.assertIn(b"How the model ranked your shortlist", response.data)
+        self.assertIn(b"328 of 330 held-out records", response.data)
         self.assertNotIn(b"Some entries fall outside the dataset", response.data)
 
     def test_crop_flags_unseen_conditions(self):
@@ -63,6 +65,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"Some entries fall outside the dataset", response.data)
         self.assertIn(b"400 entered", response.data)
+        self.assertNotIn(b"How the model ranked your shortlist", response.data)
 
     def test_fertilizer_form_can_select_crop_from_shortlist(self):
         response = self.client.get("/FertilizerRecommendation.html?crop=rice")
@@ -84,6 +87,8 @@ class AppTests(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data.count(b"up to the mark"), 3)
+        self.assertEqual(response.data.count(b"Your reading"), 3)
+        self.assertEqual(response.data.count(b"Crop reference"), 3)
 
     def test_invalid_fertilizer_crop_is_explained(self):
         response = self.client.post("/fertilizer-predict", data={"cropname": "unknown"})

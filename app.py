@@ -1,4 +1,5 @@
 import csv
+import json
 import math
 import pickle
 import sys
@@ -41,6 +42,12 @@ def crop_model():
         import_module("tensorflow")
     with (ROOT / "Crop_Recommendation.pkl").open("rb") as model_file:
         return pickle.load(model_file)
+
+
+@cache
+def crop_benchmark():
+    with (ROOT / "Data/crop_model_benchmark.json").open(encoding="utf-8") as report:
+        return json.load(report)
 
 
 @cache
@@ -125,20 +132,20 @@ def fertilizer_recommend():
         return fertilizer_form(str(exc), 400)
 
     results = []
-    for nutrient, target, actual in zip("NPK", reference, measured):
+    for (nutrient, label), target, actual in zip(
+        (("N", "Nitrogen"), ("P", "Phosphorus"), ("K", "Potassium")), reference, measured, strict=True,
+    ):
         delta = target - actual
         status = "High" if delta < 0 else "low" if delta > 0 else "No"
-        results.append((fertilizer_dict[nutrient + status], abs(delta)))
-    (recommendation1, diff_n), (recommendation2, diff_p), (recommendation3, diff_k) = results
-    return render_template(
-        "Fertilizer-Result.html",
-        recommendation1=recommendation1,
-        recommendation2=recommendation2,
-        recommendation3=recommendation3,
-        diff_n=diff_n,
-        diff_p=diff_p,
-        diff_k=diff_k,
-    )
+        scale = max(target, actual, Decimal("1"))
+        results.append({
+            "label": label, "symbol": nutrient, "difference": abs(delta),
+            "measured": actual, "reference": target,
+            "measured_percent": float(actual / scale * 100),
+            "reference_percent": float(target / scale * 100),
+            "guidance": fertilizer_dict[nutrient + status],
+        })
+    return render_template("Fertilizer-Result.html", results=results, crop_name=crop_name)
 
 
 @app.post("/crop_prediction")
@@ -160,7 +167,10 @@ def crop_prediction():
     except Exception:
         app.logger.exception("Crop model could not make a prediction")
         return error("Crop recommendation is temporarily unavailable.", 503)
-    return render_template("crop-result.html", candidates=candidates, outside_dataset=outside_dataset)
+    return render_template(
+        "crop-result.html", candidates=candidates, outside_dataset=outside_dataset,
+        benchmark=crop_benchmark(),
+    )
 
 
 @app.get("/index.html")
@@ -208,9 +218,10 @@ def weather():
             latitude, longitude = coordinates(request.args.get("lat"), request.args.get("lon"))
             place = request.args.get("place", "").strip()[:120] or f"{latitude:.4f}, {longitude:.4f}"
             days, timezone = fetch_forecast(latitude, longitude)
+            rain_peak = max((day.precipitation for day in days if day.precipitation is not None), default=0)
             return render_template(
                 "weather.html", place=place, days=days, timezone=timezone,
-                precipitation=precipitation_total(days), worldwide=worldwide,
+                precipitation=precipitation_total(days), rain_peak=rain_peak, worldwide=worldwide,
             )
         if query:
             if not 2 <= len(query) <= 80:

@@ -1,0 +1,30 @@
+{
+  "checkpoint": "pest_transfer.keras",
+  "model": "EfficientNetV2B0 with a logistic classification head",
+  "keras": "3.15.1",
+  "image_pixels": 160,
+  "training_observations": 126,
+  "grouped_holdout": {
+    "photos": 144,
+    "accuracy": 0.639,
+    "macro_f1": 0.639,
+    "top_three_accuracy": 0.861
+  },
+  "model_selection": {
+    "photos": 43,
+    "groups": 7,
+    "legacy": {"first": 7, "top_three": 21},
+    "mobilenet_with_external": {"first": 15, "top_three": 30},
+    "updated": {"first": 19, "top_three": 33}
+  },
+  "field": {
+    "region": "India",
+    "observed_year": 2025,
+    "photos": 32,
+    "groups": 6,
+    "manifest": "pest_field_observations.json",
+    "legacy": {"first": 5, "top_three": 10},
+    "mobilenet_with_external": {"first": 8, "top_three": 15},
+    "updated": {"first": 13, "top_three": 21}
+  }
+}

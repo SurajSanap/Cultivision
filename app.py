@@ -183,6 +183,7 @@ def pesticide():
 
 
 @app.get("/chatbot.html")
+@app.get("/field-guide")
 def chatbot():
     return render_template("chatbot.html")
 

@@ -1046,3 +1046,32 @@ input[type=file]::file-selector-button {
 .weather-results a {
   text-decoration: underline;
 }
+
+.crop-shortlist {
+  list-style: none;
+  padding-left: 0;
+  margin: 20px 0;
+}
+
+.crop-option img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  margin-bottom: 14px;
+}
+
+.crop-option details {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.crop-option table small {
+  display: block;
+}
+
+.crop-option a {
+  margin-top: auto;
+  text-decoration: underline;
+}

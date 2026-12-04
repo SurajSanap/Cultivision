@@ -82,7 +82,7 @@
         required
       >
         {% for crop_name in crops %}
-          <option value="{{ crop_name }}">{{ crop_name }}</option>
+          <option value="{{ crop_name }}"{% if crop_name == selected_crop %} selected{% endif %}>{{ crop_name }}</option>
         {% endfor %}
       </select>
     </div>

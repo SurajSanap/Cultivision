@@ -11,6 +11,7 @@ from flask import Flask, render_template, request
 from PIL import Image, ImageOps, UnidentifiedImageError
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from utils.crop_evidence import assess_crops
 from utils.fertilizer import fertilizer_dict
 from utils.weather import WeatherUnavailable, coordinates, fetch_forecast, find_places, precipitation_total
 
@@ -143,23 +144,23 @@ def fertilizer_recommend():
 @app.post("/crop_prediction")
 def crop_prediction():
     try:
-        features = [
-            form_number("nitrogen", "nitrogen", int),
-            form_number("phosphorous", "phosphorus", int),
-            form_number("potassium", "potassium", int),
-            form_number("temperature", "Temperature", minimum=-273.15),
-            form_number("humidity", "Relative humidity", maximum=100),
-            form_number("ph", "Soil pH", maximum=14),
-            form_number("rainfall", "Rainfall"),
-        ]
+        features = {
+            "N": form_number("nitrogen", "nitrogen", int),
+            "P": form_number("phosphorous", "phosphorus", int),
+            "K": form_number("potassium", "potassium", int),
+            "temperature": form_number("temperature", "Temperature", minimum=-273.15),
+            "humidity": form_number("humidity", "Relative humidity", maximum=100),
+            "ph": form_number("ph", "Soil pH", maximum=14),
+            "rainfall": form_number("rainfall", "Rainfall"),
+        }
     except ValueError as exc:
         return error(str(exc), 400)
     try:
-        prediction = crop_model().predict([features])[0]
+        candidates, outside_dataset = assess_crops(crop_model(), features)
     except Exception:
         app.logger.exception("Crop model could not make a prediction")
         return error("Crop recommendation is temporarily unavailable.", 503)
-    return render_template("crop-result.html", prediction=prediction, pred=f"img/crop/{prediction}.jpg")
+    return render_template("crop-result.html", candidates=candidates, outside_dataset=outside_dataset)
 
 
 @app.get("/")
@@ -175,7 +176,10 @@ def crop():
 
 @app.get("/FertilizerRecommendation.html")
 def fertilizer():
-    return render_template("FertilizerRecommendation.html", crops=nutrient_references())
+    return render_template(
+        "FertilizerRecommendation.html", crops=nutrient_references(),
+        selected_crop=request.args.get("crop"),
+    )
 
 
 @app.get("/PesticideRecommendation.html")

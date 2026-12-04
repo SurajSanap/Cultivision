@@ -76,5 +76,12 @@ search. The default public API is for non-commercial use and follows the
 [Open-Meteo terms](https://open-meteo.com/en/terms). The application sends the
 searched place name or selected coordinates to Open-Meteo.
 
+The crop shortlist ranks options with the shipped model and compares the
+entered values with the middle half of observed values for each candidate in
+`Data/crop_recommendation.csv`. Inputs beyond the full observed dataset range
+are flagged on the result page. The comparison is based on 2,200 records
+covering 22 crops. The source CSV leaves the rainfall period and nutrient
+measurement units unspecified.
+
 The optional training scripts use additional dependencies. Install `pandas`
 for crop training and `matplotlib` for plotting pest training results.

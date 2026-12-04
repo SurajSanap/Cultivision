@@ -4,7 +4,7 @@
 <li><a href="/" class="active">Home</a></li>
 <li><a href="/CropRecommendation.html">Crop</a></li>
 <li><a href="/FertilizerRecommendation.html">Fertilizer</a></li>
-<li><a href="/PesticideRecommendation.html">Pesticide</a></li>
+<li><a href="{{ url_for('pesticide') }}">Pest ID</a></li>
 <li><a href="{{ url_for('weather') }}">Weather</a></li>
 <li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
 {% endblock %}
@@ -23,7 +23,7 @@
                 Welcome to <span class="gold-text">Cultivision</span>
             </h2>
             <p class="gray-text tm-welcome-description animated-description">
-                Empowering farmers with AI-driven solutions for crops, fertilizers, and pesticides.
+                Tools to compare crops and soil nutrients, check field weather, and narrow down pest identifications.
             </p>
         </div>
 
@@ -89,7 +89,7 @@
                 class="tm-handwriting-font bigger-first-letter">P</span>esticide Recommendation</h3>
             <hr class="tm-popular-item-hr">
             <p>Pests are a big threat.
-              Use Cultivision to know which pesticide to use to control pests before they cause potential damage to your
+              Use Cultivision to narrow down possible matches from a clear photo and plan what to check in your
               crop?</p>
             <div class="order-now-container">
               <a href="PesticideRecommendation.html" class="order-now-link tm-handwriting-font">Proceed Now</a>

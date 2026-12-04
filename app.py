@@ -102,11 +102,11 @@ def predict():
 
     try:
         scores = pest_model()(image, training=False)
-        pest = PEST_NAMES[int(scores[0].numpy().argmax())]
+        ranked = sorted(zip(PEST_NAMES, scores[0].numpy(), strict=True), key=lambda item: -item[1])
     except Exception:
         app.logger.exception("Pest model could not make a prediction")
         return error("Pest identification is temporarily unavailable.", 503)
-    return render_template(f"{pest}.html", pred=pest)
+    return render_template("pest-result.html", candidates=[name.capitalize() for name, _ in ranked[:3]])
 
 
 @app.post("/fertilizer-predict")

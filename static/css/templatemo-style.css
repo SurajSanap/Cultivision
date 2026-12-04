@@ -1075,3 +1075,23 @@ input[type=file]::file-selector-button {
   margin-top: auto;
   text-decoration: underline;
 }
+
+.pest-panel {
+  max-width: 680px;
+  margin-bottom: 20px;
+}
+
+.pest-upload input {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.pest-matches {
+  padding-left: 24px;
+  font-size: 18px;
+}
+
+.pest-panel a {
+  text-decoration: underline;
+}

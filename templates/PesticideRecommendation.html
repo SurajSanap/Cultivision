@@ -1,40 +1,35 @@
 {% extends "layout.html" %}
 
 {% block nav %}
-<li><a href="index.html">Home</a></li>
-<li><a href="CropRecommendation.html">Crop</a></li>
-<li><a href="FertilizerRecommendation.html">Fertilizer</a></li>
-<li><a href="PesticideRecommendation.html" class="active">Pesticide</a></li>
+<li><a href="{{ url_for('index') }}">Home</a></li>
+<li><a href="{{ url_for('crop') }}">Crop</a></li>
+<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
+<li><a href="{{ url_for('pesticide') }}" class="active" aria-current="page">Pest ID</a></li>
+<li><a href="{{ url_for('weather') }}">Weather</a></li>
+<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
 {% endblock %}
 
 {% block body %}
-<br /><br />
-<h2 style="text-align: center; margin: 0px; color: black">
-  <b>Recommended pesticide based on pest</b>
-</h2>
-<h3 align="center">Please upload the picture which clearly shows the pest,<br>
-            so that we can recommend you, the pesticide accordingly!</h3>
-<br />
+<main class="container field-guide">
+  <h2>Identify a possible pest</h2>
+  <p class="lead">Upload a clear photo of one organism.</p>
 
-<div
-  style="
-    width: 350px;
-    height: 40rem;
-    margin: 0px auto;
-    color: black;
-    border-radius: 25px;
-    padding: 10px 10px;
-  "
->
-    <section>
-            <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" onsubmit="showloading()">
-                <input type="file" name="image" class="upload" style="font-size: 15px;"
-                       accept="image/png,image/jpeg,image/gif" aria-label="Pest photo" required>
-                <br>
-                <input type="submit" value="Predict" style="color: #c79c60; font-weight: bold;
-                background-color: black;
-                width: 130px; height:50px; border-radius:12px; font-size: 21px;">
-            </form>
-    </section>
-</div>
+  <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data"
+        class="field-guide-card pest-panel pest-upload">
+    <label for="pest-photo">Organism photo</label>
+    <p id="photo-help">Use a PNG, JPEG, or GIF under 16 MB and up to 25 megapixels.</p>
+    <input type="file" id="pest-photo" name="image" accept="image/png,image/jpeg,image/gif"
+           aria-describedby="photo-help" required>
+    <button class="btn btn-success" type="submit">Check photo</button>
+  </form>
+
+  <section id="model-data" class="pest-panel" aria-labelledby="model-data-title">
+    <h3 id="model-data-title">Model and dataset</h3>
+    <p>The model ranks ten groups from the bundled image dataset. It can return a possible match
+      even for organisms or objects outside those groups.</p>
+    <p>An audit found byte-identical training copies for 389 of the 500 validation images.
+      Accuracy on independent field photos remains unverified.</p>
+    <p>Use the list to decide what to inspect and share with an agricultural adviser.</p>
+  </section>
+</main>
 {% endblock %}

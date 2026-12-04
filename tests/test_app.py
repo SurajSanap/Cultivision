@@ -85,6 +85,11 @@ class AppTests(unittest.TestCase):
         with sample.open("rb") as image:
             response = self.client.post("/predict", data={"image": (image, sample.name)})
         self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Possible matches", response.data)
+        self.assertIn(b"Confirm before treating the crop", response.data)
+        rankings = response.data.split(b'<ol class="pest-matches">', 1)[1].split(b"</ol>", 1)[0]
+        self.assertEqual(rankings.count(b"<li>"), 3)
+        self.assertNotIn(b"Recommended Products", response.data)
 
     def test_pest_rejects_invalid_and_oversized_uploads(self):
         invalid = self.client.post("/predict", data={"image": (io.BytesIO(b"invalid image"), "test.jpg")})

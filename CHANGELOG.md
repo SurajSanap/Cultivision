@@ -6,3 +6,4 @@
 - Replaced the chat page with a field guide and links to local agricultural support. #11 @SurajSanap
 - Added seven-day field forecasts with place search and coordinate entry. #12 @SurajSanap
 - Added a three-crop shortlist with comparisons grounded in the bundled dataset. #13 @SurajSanap
+- Added pest photo verification steps and a reproducible audit of overlapping training images. #17 @SurajSanap

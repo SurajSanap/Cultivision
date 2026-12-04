@@ -1,62 +1,37 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cultivision</title>
-
-  <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,400italic,600,700' rel='stylesheet'
-    type='text/css'>
-   <link rel="preconnect" href="https://fonts.gstatic.com">
-  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@500&display=swap" rel="stylesheet">
-  <link href='https://fonts.googleapis.com/css?family=Damion' rel='stylesheet' type='text/css'>
-  <link href="{{ url_for('static', filename='css/bootstrap.min.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/font-awesome.min.css') }}" rel="stylesheet">
-  <link href="{{ url_for('static', filename='css/templatemo-style.css') }}" rel="stylesheet">
-  <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon" />
-  <style>
-    html body {
-      background-color: #e4e4e4;
-  }
-  </style>
+  <title>{% block title %}Cultivision{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/templatemo-style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
 </head>
-
 <body>
-  <!-- Preloader -->
-  <div id="loader-wrapper">
-    <div id="loader"></div>
-    <div class="loader-section section-left"></div>
-    <div class="loader-section section-right"></div>
-  </div>
-  <!-- End Preloader -->
-  <div class="tm-top-header">
-    <div class="container">
-      <div class="row">
-        <div class="tm-top-header-inner">
-          <div class="tm-logo-container">
-
-            <h1 class="tm-site-name tm-handwriting-font">Cultivision</h1>
-          </div>
-          <div class="mobile-menu-icon">
-            <i class="fa fa-bars"></i>
-          </div>
-          <nav class="tm-nav">
-            <ul>
-              {% block nav %}
-              {% endblock %}
-            </ul>
-          </nav>
-        </div>
-      </div>
+  {% set primary_nav = (
+    ('Home', 'index', ''),
+    ('Crop', 'crop', 'crop_prediction'),
+    ('Fertilizer', 'fertilizer', 'fertilizer_recommend'),
+    ('Pest ID', 'pesticide', 'predict'),
+    ('Weather', 'weather', ''),
+    ('Field guide', 'chatbot', '')
+  ) %}
+  <a href="#page-content" class="site-skip">Skip to content</a>
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a href="{{ url_for('index') }}" class="site-name">Cultivision</a>
+      <nav aria-label="Main navigation">
+        <ul>
+          {% for label, endpoint, result_endpoint in primary_nav %}
+            <li><a href="{{ url_for(endpoint) }}"{% if request.endpoint in (endpoint, result_endpoint) %} aria-current="page"{% endif %}>{{ label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
     </div>
+  </header>
+  <div id="page-content" tabindex="-1">
+    {% block body %}{% endblock %}
   </div>
-  {% block body %} {% endblock %}
-  <!-- JS -->
-  <script type="text/javascript" src="{{ url_for('static', filename='js/jquery-1.11.2.min.js') }}"></script> <!-- jQuery -->
-  <script type="text/javascript" src="{{ url_for('static', filename='js/templatemo-script.js') }}"></script> <!-- Templatemo Script -->
-
 </body>
-
 </html>

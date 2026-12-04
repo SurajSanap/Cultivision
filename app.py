@@ -163,8 +163,8 @@ def crop_prediction():
     return render_template("crop-result.html", candidates=candidates, outside_dataset=outside_dataset)
 
 
-@app.get("/")
 @app.get("/index.html")
+@app.get("/")
 def index():
     return render_template("index.html")
 

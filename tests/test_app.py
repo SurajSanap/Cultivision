@@ -24,6 +24,13 @@ class AppTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_main_navigation_lists_all_tools_and_marks_current_page(self):
+        page = self.client.get("/CropRecommendation.html").text
+        self.assertIn('href="#page-content"', page)
+        self.assertIn('href="/CropRecommendation.html" aria-current="page"', page)
+        for path in ("/weather", "/field-guide", "/FertilizerRecommendation.html", "/PesticideRecommendation.html"):
+            self.assertIn(f'href="{path}"', page)
+
     def test_field_guide_preserves_old_link_and_connects_tools(self):
         guide = self.client.get("/field-guide")
         self.assertEqual(guide.status_code, 200)

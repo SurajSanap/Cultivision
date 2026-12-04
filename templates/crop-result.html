@@ -1,4 +1,5 @@
 {% extends 'layout.html' %}
+{% from "interfaces.html" import chart_bar, print_result %}
 {% block title %}Crop results | Cultivision{% endblock %}
 
 {% macro measurement(value) %}{{ ("%.3f"|format(value)).rstrip("0").rstrip(".") }}{% endmacro %}
@@ -25,6 +26,14 @@
         {% endfor %}
       </ul>
     </section>
+  {% else %}
+    <figure class="feature-panel result-chart" aria-labelledby="crop-rank">
+      <figcaption id="crop-rank">How the model ranked your shortlist</figcaption>
+      {% for crop in candidates %}
+        {{ chart_bar(crop.name, "%.1f%%"|format(crop.score * 100), crop.score * 100) }}
+      {% endfor %}
+      <p class="form-note">These are relative model scores. The other crop options account for the remaining score.</p>
+    </figure>
   {% endif %}
 
   <ol class="field-guide-grid crop-shortlist">
@@ -33,7 +42,7 @@
         <img src="{{ url_for('static', filename='img/crop/' ~ crop.key ~ '.jpg') }}"
              alt="" width="320" height="180"{% if not loop.first %} loading="lazy"{% endif %}>
         <h3>{{ crop.name }}</h3>
-        <p>Model score <strong>{{ "%.1f"|format(crop.score * 100) }}%</strong></p>
+        {% if outside_dataset %}<p>Rank {{ loop.index }} · limited dataset coverage</p>{% endif %}
         <details{% if loop.first %} open{% endif %}>
           <summary>Compare growing conditions</summary>
           <div class="table-region" tabindex="0" role="region" aria-label="{{ crop.name }} growing conditions">
@@ -59,7 +68,14 @@
     {% endfor %}
   </ol>
 
-  <p class="form-note">The bundled Crop Recommendation dataset leaves the nutrient measurement units and rainfall period unspecified. Confirm the crop and planting season with local advice.</p>
-  <div class="form-actions"><a class="button" href="{{ url_for('crop') }}">Enter new field values</a></div>
+  <section class="feature-panel result-notes" aria-labelledby="crop-benchmark">
+    <h2 id="crop-benchmark">Model benchmark</h2>
+    <p>On the bundled dataset, the model picked the expected crop first in {{ benchmark.holdout.correct }} of {{ benchmark.holdout_rows }} held-out records. Field performance still needs local validation.</p>
+    <p>The source leaves nutrient measurement units and the rainfall period unspecified. Confirm the crop and planting season with local advice.</p>
+  </section>
+  <div class="form-actions">
+    <a class="button" href="{{ url_for('crop') }}">Enter new field values</a>
+    {{ print_result() }}
+  </div>
 </main>
 {% endblock %}

@@ -99,6 +99,9 @@ download `IN.zip` from GeoNames and run `python scripts/build_india_postal_index
 Example values on crop and soil forms are editable and intended for trying
 the tool. Enter your own measurements for a field decision.
 
+Use **Print or save result** to keep a copy of a crop shortlist, soil
+comparison, or forecast. The browser can save the print view as a PDF.
+
 The crop shortlist ranks options with the shipped model and compares the
 entered values with the middle half of observed values for each candidate in
 `Data/crop_recommendation.csv`. Inputs beyond the full observed dataset range

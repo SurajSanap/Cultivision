@@ -13,7 +13,7 @@
 * Implement precision agriculture to guide farmers in crop selection and increase productivity.
 * Propose an ensemble model using SVM, Random Forest, Naive Bayes, and kNN for accurate crop recommendation.
 * Recommend fertilizers based on N, P, K values and crop types.
-* Identify pests using a DL model and recommend pesticides adhering to ISO standards.
+* Suggest possible pest matches from photos and guide growers through verification.
 
 ## Methodology
 ### Crop Recommendation
@@ -39,7 +39,7 @@
     3. Optimal
 4. Dictionary-based Suggestions from Verified Sources.
 
-## Pesticide Recommendation
+## Pest photo identification
 1. Acquire Data
     1. Image Scraping from Google Images
     2. Provide Pest Labels
@@ -47,7 +47,14 @@
     1. Remove Unnecessary Content
     2. Augment Dataset for Variability
 3. DL Model Creation
-4. Pest Detection & Pesticide Recommendation
+4. Display ranked matches and verification steps.
+
+Run `python scripts/audit_pest_data.py` to check for exact image copies. The
+bundled data has 3,001 training files and 500 validation files. Of the
+validation files, 389 have byte-identical training counterparts. Training also
+used the validation split to select the checkpoint. Field accuracy still needs
+an independently labeled set of field observations. The audit detects exact
+copies by SHA-256 and omits visual near-duplicates.
 
 ## Conclusion
 The solution aims to enhance farmer productivity, reduce soil degradation, and provide informed advice on fertilizers and crop selection. It addresses the critical issue of pest control, benefitting both farmers and the environment.

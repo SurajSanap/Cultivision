@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+
+{% block nav %}
+<li><a href="{{ url_for('index') }}">Home</a></li>
+<li><a href="{{ url_for('crop') }}">Crop</a></li>
+<li><a href="{{ url_for('fertilizer') }}">Fertilizer</a></li>
+<li><a href="{{ url_for('pesticide') }}" class="active" aria-current="page">Pest ID</a></li>
+<li><a href="{{ url_for('weather') }}">Weather</a></li>
+<li><a href="{{ url_for('chatbot') }}">Field guide</a></li>
+{% endblock %}
+
+{% block body %}
+<main class="container field-guide">
+  <h2>Possible matches</h2>
+  <p class="lead">Use the photo to narrow down what to check in the field.</p>
+
+  <section class="field-guide-card pest-panel" aria-labelledby="candidate-list">
+    <h3 id="candidate-list">Closest matches from the photo model</h3>
+    <ol class="pest-matches">
+      {% for candidate in candidates %}
+        <li>{{ candidate }}</li>
+      {% endfor %}
+    </ol>
+    <p>The model sorts every photo into its ten known groups. A match can be unrelated to the damage you see.</p>
+    <p><a href="{{ url_for('pesticide', _anchor='model-data') }}">Read about the model and dataset</a></p>
+  </section>
+
+  <section class="pest-panel" aria-labelledby="verify-pest">
+    <h3 id="verify-pest">Confirm before treating the crop</h3>
+    <ol>
+      <li>Take a close-up of the organism and a wider photo of the affected plant.</li>
+      <li>Note the crop, growth stage, and where symptoms appear in the field.</li>
+      <li>Share the photos and notes with a local extension adviser to confirm the organism and whether treatment is needed.</li>
+    </ol>
+    <p>For India, consult the <a href="https://icar.gov.in/en/krishi-vigyan-kendras">ICAR extension centre directory</a>.</p>
+  </section>
+
+  <a class="btn btn-success" href="{{ url_for('pesticide') }}">Check another photo</a>
+</main>
+{% endblock %}

@@ -4,6 +4,7 @@ from datetime import date
 from functools import cache, lru_cache
 import gzip
 import math
+import os
 from pathlib import Path
 from time import monotonic
 from urllib.parse import urlencode
@@ -12,6 +13,7 @@ import requests
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+DEPLOYED_FORECAST_URL = "https://cultivision.chivalrous-canary-951.workers.dev/_providers/open-meteo/forecast"
 POSTAL_INDEX = Path(__file__).resolve().parents[1] / "Data" / "india_postal_areas.csv.gz"
 DAILY_FIELDS = (
     "temperature_2m_min",
@@ -118,8 +120,12 @@ def _forecast_value(value):
 
 
 def fetch_forecast(latitude, longitude):
+    default_endpoint = (
+        DEPLOYED_FORECAST_URL if os.getenv("RENDER_EXTERNAL_HOSTNAME") == "cultivision.onrender.com" else FORECAST_URL
+    )
+    endpoint = os.getenv("CULTIVISION_FORECAST_URL") or default_endpoint
     data = _request(
-        FORECAST_URL,
+        endpoint,
         latitude=latitude,
         longitude=longitude,
         daily=",".join(DAILY_FIELDS),

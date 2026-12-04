@@ -1,5 +1,7 @@
 # CultiVision
 
+[Open the live app on Cloudflare](https://cultivision.chivalrous-canary-951.workers.dev/)
+
 ## Problem Definition
 * Farmers face challenges in choosing the right crop based on soil characteristics, leading to reduced productivity and soil degradation.
 * Lack of awareness about soil requirements, organic fertilizers, and standard fertilizers contributes to imbalanced fertilization and nutrient management issues.
@@ -53,10 +55,12 @@ validation files when run with `python scripts/audit_pest_data.py`.
 Reproduce training and the separate field evaluation from the repository root.
 
 ```sh
+python -m pip install -r requirements-training.txt
 python -m scripts.fetch_pest_observations work/pest-training --manifest Data/pest_training_observations.json
 python -m scripts.train_pest_transfer --backbone EfficientNetV2B0 --extra-manifest work/pest-training/manifest.json --output work/pest-retrained.keras
 python -m scripts.fetch_pest_observations work/pest-test --manifest Data/pest_field_observations.json
 python -m scripts.evaluate_pest_transfer --manifest work/pest-test/manifest.json --candidate pest_transfer.keras
+python -m scripts.export_pest_model pest_transfer.keras pest_transfer.tflite
 ```
 
 ## Conclusion
@@ -80,6 +84,19 @@ python -m flask --app app run
 
 Open http://127.0.0.1:5000. The crop and pest models load on their first use.
 Use `python -m unittest discover -s tests` to verify the application.
+
+## Hosting
+
+The Cloudflare Worker in `deploy/cloudflare/worker.mjs` serves the public URL.
+It forwards Flask requests to the Render service. The Flask app runs pest
+inference with the LiteRT export of the training checkpoint. The Worker also
+requests seven-day forecasts from Open-Meteo for the deployed Flask app.
+
+Deploy the Worker with `npx wrangler deploy` after Cloudflare sign-in. Set
+`APP_ORIGIN` in `wrangler.jsonc` if you use a different Flask host. For other
+deployments, set `CULTIVISION_FORECAST_URL` on the Flask host if you want it to
+use the Worker forecast route. Verify the Worker locally with
+`node --test deploy/cloudflare/worker.test.mjs`.
 
 Use **Preferences** to choose System, Light, Dark, or Harvest appearance,
 reduce motion, or enable short sound effects. The app saves these choices in

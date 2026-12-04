@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from app import app
-from utils.weather import WeatherUnavailable
+from utils.weather import DEPLOYED_FORECAST_URL, WeatherUnavailable
 
 
 def forecast_payload(precipitation=None):
@@ -97,6 +97,13 @@ class WeatherTests(unittest.TestCase):
         self.assertEqual(response.data.count(b'class="rain-fill"'), 7)
         self.assertEqual(get_data.call_args.kwargs["forecast_days"], 7)
         self.assertEqual(get_data.call_args.kwargs["latitude"], 19.9973)
+
+    @patch.dict("os.environ", {"RENDER_EXTERNAL_HOSTNAME": "cultivision.onrender.com", "CULTIVISION_FORECAST_URL": ""})
+    @patch("utils.weather._request", return_value=forecast_payload())
+    def test_render_uses_the_cloudflare_forecast_endpoint(self, get_data):
+        response = self.client.get("/weather?lat=19.99727&lon=73.79096")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(get_data.call_args.args[0], DEPLOYED_FORECAST_URL)
 
     @patch("utils.weather._request", return_value=forecast_payload([0, None, 0, 3, 0, 0, 1]))
     def test_missing_precipitation_does_not_become_zero(self, _):

@@ -1,0 +1,70 @@
+import io
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+from app import app, pest_input
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AppTests(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+
+    def test_main_pages_render(self):
+        for path in ("/", "/CropRecommendation.html", "/FertilizerRecommendation.html",
+                     "/PesticideRecommendation.html", "/chatbot.html"):
+            with self.subTest(path=path):
+                self.assertEqual(self.client.get(path).status_code, 200)
+
+    def test_crop_model_predicts_from_dataset_row(self):
+        response = self.client.post("/crop_prediction", data={
+            "nitrogen": 90, "phosphorous": 42, "potassium": 43, "temperature": 20.88,
+            "humidity": 82, "ph": 6.5, "rainfall": 202.94,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"img/crop/rice.jpg", response.data)
+
+    def test_crop_rejects_nonfinite_input(self):
+        response = self.client.post("/crop_prediction", data={
+            "nitrogen": 90, "phosphorous": 42, "potassium": 43, "temperature": "nan",
+        })
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Temperature", response.data)
+
+    def test_fertilizer_matches_decimal_references(self):
+        response = self.client.post("/fertilizer-predict", data={
+            "cropname": "cotton", "nitrogen": "115.7", "phosphorous": "30.9", "potassium": 7,
+        })
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data.count(b"up to the mark"), 3)
+
+    def test_invalid_fertilizer_crop_is_explained(self):
+        response = self.client.post("/fertilizer-predict", data={"cropname": "unknown"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(b"Choose a crop", response.data)
+
+    def test_pest_inputs_match_training_scale_and_channel_order(self):
+        image = io.BytesIO()
+        Image.new("RGB", (8, 8), (255, 0, 32)).save(image, "PNG")
+        image.seek(0)
+        pixels = pest_input(image)
+        self.assertEqual(pixels.shape, (1, 64, 64, 3))
+        self.assertEqual(str(pixels.dtype), "float32")
+        self.assertEqual(pixels[0, 0, 0, 0], 1.0)
+        self.assertEqual(pixels[0, 0, 0, 1], 0.0)
+        self.assertAlmostEqual(pixels[0, 0, 0, 2], 32 / 255)
+
+    def test_pest_model_accepts_a_dataset_photo(self):
+        sample = sorted((ROOT / "Data/test/aphids").glob("*.jpg"))[0]
+        with sample.open("rb") as image:
+            response = self.client.post("/predict", data={"image": (image, sample.name)})
+        self.assertEqual(response.status_code, 200)
+
+    def test_pest_rejects_invalid_and_oversized_uploads(self):
+        for payload, expected in ((b"invalid image", 400), (b"x" * (16 * 1024 * 1024), 413)):
+            with self.subTest(status=expected):
+                response = self.client.post("/predict", data={"image": (io.BytesIO(payload), "test.jpg")})
+                self.assertEqual(response.status_code, expected)

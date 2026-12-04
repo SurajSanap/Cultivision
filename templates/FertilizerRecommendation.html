@@ -32,8 +32,8 @@
         class="form-control"
         id="Nitrogen"
         name="nitrogen"
-        max="100"
         min="0"
+        step="any"
         placeholder="Enter the value (example:50)"
         style="font-weight: bold"
         required
@@ -41,15 +41,15 @@
     </div>
     <div class="form-group">
       <label for="Phosphorous" style="font-size: 17px"
-        ><b>Phosphorous (ratio)</b></label
+        ><b>Phosphorus (ratio)</b></label
       >
       <input
         type="number"
         class="form-control"
         id="Phosphorous"
         name="phosphorous"
-        max="100"
         min="0"
+        step="any"
         placeholder="Enter the value (example:50)"
         style="font-weight: bold"
         required
@@ -63,8 +63,8 @@
         class="form-control"
         id="Potassium"
         name="potassium"
-        max="100"
         min="0"
+        step="any"
         placeholder="Enter the value (example:50)"
         style="font-weight: bold"
         required
@@ -78,40 +78,12 @@
         name="cropname"
         class="form-control"
         id="crop"
-        placeholder="Select a crop"
         style="font-weight: bold"
         required
       >
-        <option selected>apple</option>
-        <option>banana</option>
-        <option>blackgram</option>
-        <option>chickpea</option>
-        <option>coconut</option>
-        <option>coffee</option>
-        <option>cotton</option>
-        <option>grapes</option>
-        <option>groundnut</option>
-        <option>jute</option>
-        <option>kidneybeans</option>
-        <option>lentil</option>
-        <option>maize</option>
-        <option>mango</option>
-        <option>mothbeans</option>
-        <option>mungbean</option>
-        <option>muskmelon</option>
-        <option>mustard</option>
-        <option>orange</option>
-        <option>paddy</option>
-        <option>papaya</option>
-        <option>pearlmillet</option>
-        <option>pigeonpea</option>
-        <option>pomegranate</option>
-        <option>rapeseed</option>
-        <option>rice</option>
-        <option>sorghum</option>
-        <option>sugarcane</option>
-        <option>watermelon</option>
-        <option>wheat</option>
+        {% for crop_name in crops %}
+          <option value="{{ crop_name }}">{{ crop_name }}</option>
+        {% endfor %}
       </select>
     </div>
 

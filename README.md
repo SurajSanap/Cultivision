@@ -54,8 +54,22 @@ The solution aims to enhance farmer productivity, reduce soil degradation, and p
 
 ## How to Run Locally?
 
-1. Download PyCharm.
-2. Create a new environment using the command: `conda create -n env_name python==3.7.0`.
-3. Activate the environment using the command: `conda activate env_name`.
-4. Install requirements by navigating to the project folder and typing: `pip install -r requirements.txt`.
-5. Run `app.py` using the command: `python app.py`.
+Use Python 3.12 and run these commands from the repository directory.
+
+```sh
+python -m venv .venv
+```
+
+Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or
+`source .venv/bin/activate` on macOS or Linux. Then install and start the app.
+
+```sh
+python -m pip install -r requirements.txt
+python -m flask --app app run
+```
+
+Open http://127.0.0.1:5000. The crop and pest models load on their first use.
+Use `python -m unittest discover -s tests` to verify the application.
+
+The optional training scripts use additional dependencies. Install `pandas`
+for crop training and `matplotlib` for plotting pest training results.

@@ -1,153 +1,191 @@
-from flask import Flask, render_template, request, flash
-import pandas as pd
-import numpy as np
-from keras.models import load_model
-import cv2
-from werkzeug.utils import secure_filename
-from utils.fertilizer import fertilizer_dict
+import csv
+import math
 import pickle
+import sys
+from decimal import Decimal, InvalidOperation
+from functools import cache
+from importlib import import_module
+from pathlib import Path
+
+from flask import Flask, render_template, request
+from PIL import Image, ImageOps, UnidentifiedImageError
+from werkzeug.exceptions import RequestEntityTooLarge
+
+from utils.fertilizer import fertilizer_dict
 
 app = Flask(__name__)
-app.secret_key = 'your_secret_key_here'  # Replace with your secret key for flash messages
-app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # Max upload size is 16 MB
+app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024
 
-# Load models
-classifier = load_model('best_model.keras')
-crop_recommendation_model_path = 'Crop_Recommendation.pkl'
-crop_recommendation_model = pickle.load(open(crop_recommendation_model_path, 'rb'))
+ROOT = Path(__file__).resolve().parent
+PEST_NAMES = (
+    "aphids", "armyworm", "beetle", "bollworm", "earthworm",
+    "grasshopper", "mites", "mosquito", "sawfly", "stem borer",
+)
+PEST_FORMATS = ("GIF", "JPEG", "PNG")
+MAX_IMAGE_PIXELS = 25_000_000
 
-# Define allowed image extensions
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
-def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+@cache
+def pest_model():
+    from keras.models import load_model
 
-# Function to predict pest
-def predict_pest(image):
+    return load_model(ROOT / "best_model.keras", compile=False)
+
+
+@cache
+def crop_model():
+    if sys.platform == "win32":
+        # TensorFlow must initialize before scikit-learn loads its OpenMP DLL.
+        import_module("tensorflow")
+    with (ROOT / "Crop_Recommendation.pkl").open("rb") as model_file:
+        return pickle.load(model_file)
+
+
+@cache
+def nutrient_references():
+    with (ROOT / "Data/Crop_NPK.csv").open(encoding="utf-8", newline="") as data_file:
+        return {
+            row["Crop"]: tuple(Decimal(row[nutrient]) for nutrient in "NPK")
+            for row in csv.DictReader(data_file)
+        }
+
+
+def form_number(field, label, convert=float, minimum=0, maximum=None):
     try:
-        img = cv2.imdecode(np.frombuffer(image.read(), np.uint8), cv2.IMREAD_COLOR)
-        img = cv2.resize(img, (64, 64))  # Resize to the input shape expected by the model
-        img = np.expand_dims(img, axis=0)
-        result = classifier.predict(img)
-        pest_class = np.argmax(result, axis=-1)[0]
-        return pest_class
-    except Exception as e:
-        print(f"Prediction error: {e}")
-        return None
+        value = convert(request.form.get(field, ""))
+        if not math.isfinite(value):
+            raise ValueError
+    except (ValueError, OverflowError, InvalidOperation):
+        raise ValueError(f"Enter a valid number for {label}.") from None
+    if value < minimum or (maximum is not None and value > maximum):
+        if maximum is None:
+            raise ValueError(f"{label} must be at least {minimum}.")
+        raise ValueError(f"{label} must be between {minimum} and {maximum}.")
+    return value
 
-# Route for pest prediction
-@app.route('/predict', methods=['POST'])
+
+def error(message, status):
+    return render_template("error.html", message=message), status
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def request_too_large(_):
+    return error("Choose an image smaller than 16 MB and try again.", 413)
+
+
+def pest_input(stream):
+    import numpy as np
+
+    with Image.open(stream, formats=PEST_FORMATS) as image:
+        if image.width * image.height > MAX_IMAGE_PIXELS:
+            raise Image.DecompressionBombError
+        # Match the training generator's RGB inputs and pixel scaling.
+        resized = ImageOps.exif_transpose(image).convert("RGB").resize(
+            (64, 64), Image.Resampling.NEAREST
+        )
+    return np.asarray(resized, dtype=np.float32)[None, ...] / 255.0
+
+
+@app.post("/predict")
 def predict():
-    if 'image' not in request.files:
-        flash('No file part')
-        return render_template('error.html')
-
-    file = request.files['image']
-    if file.filename == '':
-        flash('No selected file')
-        return render_template('error.html')
-
-    if file and allowed_file(file.filename):
-        try:
-            pest_class = predict_pest(file)
-            if pest_class is not None:
-                pest_names = [
-                    'aphids', 'armyworm', 'beetle', 'bollworm', 'earthworm',
-                    'grasshopper', 'mites', 'mosquito', 'sawfly', 'stem borer'
-                ]
-                pest_identified = pest_names[pest_class]
-                return render_template(f'{pest_identified}.html', pred=pest_identified)
-            else:
-                flash('Error predicting pest. Please try again.')
-        except Exception as e:
-            print(f"Exception during prediction: {e}")
-            flash('Error predicting pest. Please try again.')
-    else:
-        flash('File format is not appropriate. Kindly upload an image file.')
-    return render_template('error.html')
-
-# Route for fertilizer recommendation
-@app.route('/fertilizer-predict', methods=['POST'])
-def fertilizer_recommend():
+    file = request.files.get("image")
+    if not file or not file.filename:
+        return error("Choose an image to identify a pest.", 400)
     try:
-        crop_name = request.form['cropname']
-        N_filled = int(request.form['nitrogen'])
-        P_filled = int(request.form['phosphorous'])
-        K_filled = int(request.form['potassium'])
+        image = pest_input(file.stream)
+    except Image.DecompressionBombError:
+        return error("Choose an image with at most 25 megapixels.", 400)
+    except (UnidentifiedImageError, OSError, SyntaxError, ValueError):
+        return error("Choose a readable PNG, JPEG or GIF image.", 400)
 
-        df = pd.read_csv('Data/Crop_NPK.csv')
-        crop_data = df[df['Crop'] == crop_name]
+    try:
+        scores = pest_model()(image, training=False)
+        pest = PEST_NAMES[int(scores[0].numpy().argmax())]
+    except Exception:
+        app.logger.exception("Pest model could not make a prediction")
+        return error("Pest identification is temporarily unavailable.", 503)
+    return render_template(f"{pest}.html", pred=pest)
 
-        if not crop_data.empty:
-            N_desired = crop_data['N'].iloc[0]
-            P_desired = crop_data['P'].iloc[0]
-            K_desired = crop_data['K'].iloc[0]
 
-            n = N_desired - N_filled
-            p = P_desired - P_filled
-            k = K_desired - K_filled
+@app.post("/fertilizer-predict")
+def fertilizer_recommend():
+    crop_name = request.form.get("cropname", "")
+    reference = nutrient_references().get(crop_name)
+    if reference is None:
+        return error("Choose a crop from the fertilizer form.", 400)
+    try:
+        measured = (
+            form_number("nitrogen", "nitrogen", Decimal),
+            form_number("phosphorous", "phosphorus", Decimal),
+            form_number("potassium", "potassium", Decimal),
+        )
+    except ValueError as exc:
+        return error(str(exc), 400)
 
-            key1 = "NHigh" if n < 0 else "Nlow" if n > 0 else "NNo"
-            key2 = "PHigh" if p < 0 else "Plow" if p > 0 else "PNo"
-            key3 = "KHigh" if k < 0 else "Klow" if k > 0 else "KNo"
+    results = []
+    for nutrient, target, actual in zip("NPK", reference, measured):
+        delta = target - actual
+        status = "High" if delta < 0 else "low" if delta > 0 else "No"
+        results.append((fertilizer_dict[nutrient + status], abs(delta)))
+    (recommendation1, diff_n), (recommendation2, diff_p), (recommendation3, diff_k) = results
+    return render_template(
+        "Fertilizer-Result.html",
+        recommendation1=recommendation1,
+        recommendation2=recommendation2,
+        recommendation3=recommendation3,
+        diff_n=diff_n,
+        diff_p=diff_p,
+        diff_k=diff_k,
+    )
 
-            response1 = fertilizer_dict[key1]
-            response2 = fertilizer_dict[key2]
-            response3 = fertilizer_dict[key3]
 
-            return render_template('Fertilizer-Result.html', recommendation1=response1,
-                                   recommendation2=response2, recommendation3=response3,
-                                   diff_n=abs(n), diff_p=abs(p), diff_k=abs(k))
-        else:
-            return render_template('error.html', message='Crop not found')
-    except Exception as e:
-        print(f"Exception during fertilizer recommendation: {e}")
-        flash('Error in processing request. Please check your inputs and try again.')
-        return render_template('error.html')
-
-# Route for crop recommendation
-@app.route('/crop_prediction', methods=['POST'])
+@app.post("/crop_prediction")
 def crop_prediction():
     try:
-        N = int(request.form['nitrogen'])
-        P = int(request.form['phosphorous'])
-        K = int(request.form['potassium'])
-        ph = float(request.form['ph'])
-        rainfall = float(request.form['rainfall'])
-        temperature = float(request.form['temperature'])
-        humidity = float(request.form['humidity'])
+        features = [
+            form_number("nitrogen", "nitrogen", int),
+            form_number("phosphorous", "phosphorus", int),
+            form_number("potassium", "potassium", int),
+            form_number("temperature", "Temperature", minimum=-273.15),
+            form_number("humidity", "Relative humidity", maximum=100),
+            form_number("ph", "Soil pH", maximum=14),
+            form_number("rainfall", "Rainfall"),
+        ]
+    except ValueError as exc:
+        return error(str(exc), 400)
+    try:
+        prediction = crop_model().predict([features])[0]
+    except Exception:
+        app.logger.exception("Crop model could not make a prediction")
+        return error("Crop recommendation is temporarily unavailable.", 503)
+    return render_template("crop-result.html", prediction=prediction, pred=f"img/crop/{prediction}.jpg")
 
-        data = np.array([[N, P, K, temperature, humidity, ph, rainfall]])
-        my_prediction = crop_recommendation_model.predict(data)
-        final_prediction = my_prediction[0]
 
-        return render_template('crop-result.html', prediction=final_prediction, pred=f'img/crop/{final_prediction}.jpg')
-    except Exception as e:
-        print(f"Exception during crop prediction: {e}")
-        flash('Error in processing request. Please check your inputs and try again.')
-        return render_template('error.html')
-
-# Routes for main pages
-@app.route("/")
-@app.route("/index.html")
+@app.get("/")
+@app.get("/index.html")
 def index():
     return render_template("index.html")
 
-@app.route("/CropRecommendation.html")
+
+@app.get("/CropRecommendation.html")
 def crop():
     return render_template("CropRecommendation.html")
 
-@app.route("/FertilizerRecommendation.html")
-def fertilizer():
-    return render_template("FertilizerRecommendation.html")
 
-@app.route("/PesticideRecommendation.html")
+@app.get("/FertilizerRecommendation.html")
+def fertilizer():
+    return render_template("FertilizerRecommendation.html", crops=nutrient_references())
+
+
+@app.get("/PesticideRecommendation.html")
 def pesticide():
     return render_template("PesticideRecommendation.html")
 
-@app.route("/chatbot.html")
+
+@app.get("/chatbot.html")
 def chatbot():
     return render_template("chatbot.html")
 
-if __name__ == '__main__':
-    app.run(debug=True)
+
+if __name__ == "__main__":
+    app.run()

@@ -1,12 +1,16 @@
 {% extends 'layout.html' %}
+{% block title %}Crop results | Cultivision{% endblock %}
 
 {% macro measurement(value) %}{{ ("%.3f"|format(value)).rstrip("0").rstrip(".") }}{% endmacro %}
 
 {% block body %}
-<main class="container field-guide">
-  <h2>Crop shortlist</h2>
-  <p class="lead">Compare your field values with records for the three highest-ranked crops.</p>
-  <p>Scores show how the model ranks the crops it knows. Use them to guide a conversation about local growing conditions.</p>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-crops"><i class="fa fa-leaf" aria-hidden="true"></i></span>
+    <h1>Crop shortlist</h1>
+    <p class="lead">Compare your field values with records for the three highest-ranked crops.</p>
+    <p>Use the model’s ranking to guide a conversation about local growing conditions.</p>
+  </header>
 
   {% if outside_dataset %}
     <section class="alert alert-warning" aria-labelledby="outside-dataset">
@@ -32,6 +36,7 @@
         <p>Model score <strong>{{ "%.1f"|format(crop.score * 100) }}%</strong></p>
         <details{% if loop.first %} open{% endif %}>
           <summary>Compare growing conditions</summary>
+          <div class="table-region" tabindex="0" role="region" aria-label="{{ crop.name }} growing conditions">
           <table class="table">
             <caption>Middle 50% of values in {{ crop.row_count }} {{ crop.name|lower }} records</caption>
             <thead>
@@ -47,13 +52,14 @@
               {% endfor %}
             </tbody>
           </table>
+          </div>
         </details>
         <a href="{{ url_for('fertilizer', crop='pigeonpea' if crop.key == 'pigeonpeas' else crop.key) }}">Compare soil nutrients for {{ crop.name|lower }}</a>
       </li>
     {% endfor %}
   </ol>
 
-  <p>Source: the bundled Crop Recommendation dataset. It leaves the nutrient measurement units and rainfall period unspecified. Confirm the crop and planting season with local advice.</p>
-  <a class="btn btn-success" href="{{ url_for('crop') }}">Enter new field values</a>
+  <p class="form-note">The bundled Crop Recommendation dataset leaves the nutrient measurement units and rainfall period unspecified. Confirm the crop and planting season with local advice.</p>
+  <div class="form-actions"><a class="button" href="{{ url_for('crop') }}">Enter new field values</a></div>
 </main>
 {% endblock %}

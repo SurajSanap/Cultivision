@@ -1,41 +1,49 @@
 {% extends "layout.html" %}
+{% block title %}Field guide | Cultivision{% endblock %}
 
 {% block body %}
-<main class="container field-guide">
-  <h2>Field guide</h2>
-  <p class="lead">Choose a task to see what information you need and how to use the result.</p>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon"><i class="fa fa-book" aria-hidden="true"></i></span>
+    <h1>Field guide</h1>
+    <p class="lead">Choose a task to see what information you need and how to use the result.</p>
+  </header>
 
   <div class="field-guide-grid">
     <section class="field-guide-card">
-      <h3>Check field weather</h3>
+      <span class="tool-icon tool-icon-weather"><i class="fa fa-cloud" aria-hidden="true"></i></span>
+      <h2>Check field weather</h2>
       <p>Choose a town or enter field coordinates. Review the forecast for precipitation, wind gusts, and reference water loss when planning field work.</p>
       <a class="btn btn-success" href="{{ url_for('weather') }}">Open field weather</a>
     </section>
 
     <section class="field-guide-card">
-      <h3>Choose a crop</h3>
+      <span class="tool-icon tool-icon-crops"><i class="fa fa-leaf" aria-hidden="true"></i></span>
+      <h2>Choose a crop</h2>
       <p>Gather soil nitrogen, phosphorus, potassium, and pH values. Add temperature, relative humidity, and rainfall for the growing conditions you want to assess.</p>
       <p>Use the crop result to start a shortlist. Confirm planting season, water availability, and local varieties with an agricultural adviser.</p>
       <a class="btn btn-success" href="{{ url_for('crop') }}">Compare growing conditions</a>
     </section>
 
     <section class="field-guide-card">
-      <h3>Compare soil nutrients</h3>
+      <span class="tool-icon tool-icon-soil"><i class="fa fa-flask" aria-hidden="true"></i></span>
+      <h2>Compare soil nutrients</h2>
       <p>Start with a recent soil test. Check the units and the kind of nutrient measurement your lab used before comparing values.</p>
       <p>Use the comparison to ask about nutrient gaps. Follow the lab report or local extension advice for application rates.</p>
       <a class="btn btn-success" href="{{ url_for('fertilizer') }}">Open nutrient comparison</a>
     </section>
 
     <section class="field-guide-card">
-      <h3>Identify a pest</h3>
+      <span class="tool-icon tool-icon-pests"><i class="fa fa-camera" aria-hidden="true"></i></span>
+      <h2>Identify a pest</h2>
       <p>Take a sharp photo showing one insect or mite. Keep a second photo of the damaged plant and note the crop and growth stage.</p>
       <p>Use the photo result as a possible identification. Confirm the species and the need for treatment before buying or applying a product.</p>
       <a class="btn btn-success" href="{{ url_for('pesticide') }}">Check a pest photo</a>
     </section>
   </div>
 
-  <section class="field-guide-support">
-    <h3>Find local support in India</h3>
+  <section class="field-guide-support feature-panel">
+    <h2>Find local support in India</h2>
     <ul>
       <li><a href="https://soilhealth.dac.gov.in/">Soil Health Card portal</a></li>
       <li><a href="https://icar.gov.in/en/krishi-vigyan-kendras">ICAR Krishi Vigyan Kendras directory</a></li>

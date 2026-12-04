@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>{% block title %}Cultivision{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/templatemo-style.css') }}">
-  <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+  <script src="{{ url_for('static', filename='js/preferences.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cultivision.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/font-awesome.min.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/cultivision-mark.png') }}">
 </head>
 <body>
   {% set primary_nav = (
     ('Home', 'index', ''),
-    ('Crop', 'crop', 'crop_prediction'),
-    ('Fertilizer', 'fertilizer', 'fertilizer_recommend'),
+    ('Crops', 'crop', 'crop_prediction'),
+    ('Soil', 'fertilizer', 'fertilizer_recommend'),
     ('Pest ID', 'pesticide', 'predict'),
     ('Weather', 'weather', ''),
     ('Field guide', 'chatbot', '')
@@ -20,7 +22,10 @@
   <a href="#page-content" class="site-skip">Skip to content</a>
   <header class="site-header">
     <div class="container site-header-inner">
-      <a href="{{ url_for('index') }}" class="site-name">Cultivision</a>
+      <a href="{{ url_for('index') }}" class="site-name">
+        <img src="{{ url_for('static', filename='img/cultivision-mark.png') }}" alt="" width="42" height="42">
+        Cultivision
+      </a>
       <nav aria-label="Main navigation">
         <ul>
           {% for label, endpoint, result_endpoint in primary_nav %}
@@ -28,8 +33,40 @@
           {% endfor %}
         </ul>
       </nav>
+      <button class="preferences-trigger" type="button" aria-haspopup="dialog" aria-controls="preferences" hidden data-preferences>
+        <i class="fa fa-sliders" aria-hidden="true"></i> Preferences
+      </button>
     </div>
   </header>
+  <dialog class="preferences" id="preferences" aria-labelledby="preferences-title">
+    <div class="preferences-header">
+      <h2 id="preferences-title">Preferences</h2>
+      <form method="dialog">
+        <button class="icon-button" aria-label="Close preferences" autofocus><i class="fa fa-times" aria-hidden="true"></i></button>
+      </form>
+    </div>
+    <fieldset class="theme-options">
+      <legend>Appearance</legend>
+      <div>
+        <label><input type="radio" name="theme" value="system" checked><span class="theme-preview theme-system" aria-hidden="true"></span>System</label>
+        <label><input type="radio" name="theme" value="light"><span class="theme-preview theme-light" aria-hidden="true"></span>Light</label>
+        <label><input type="radio" name="theme" value="dark"><span class="theme-preview theme-dark" aria-hidden="true"></span>Dark</label>
+        <label><input type="radio" name="theme" value="harvest"><span class="theme-preview theme-harvest" aria-hidden="true"></span>Harvest</label>
+      </div>
+    </fieldset>
+    <div class="preference-row">
+      <label for="reduce-motion">Reduce motion</label>
+      <input id="reduce-motion" type="checkbox">
+    </div>
+    <div class="preference-row">
+      <label for="sound-effects">Sound effects</label>
+      <input id="sound-effects" type="checkbox">
+    </div>
+    <button class="button button-secondary sound-preview" type="button" data-sound-preview disabled>
+      <i class="fa fa-volume-up" aria-hidden="true"></i> Preview sound
+    </button>
+    <p class="settings-status" data-settings-status role="status"></p>
+  </dialog>
   <div id="page-content" tabindex="-1">
     {% block body %}{% endblock %}
   </div>

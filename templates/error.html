@@ -1,41 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Error</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f0f0;
-            text-align: center;
-            margin: 100px auto;
-            padding: 20px;
-            width: 80%;
-            max-width: 600px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-        h2 {
-            color: #ff0000;
-        }
-        p {
-            color: #333;
-        }
-        .home-link {
-            display: block;
-            margin-top: 20px;
-            text-decoration: none;
-            color: #007bff;
-        }
-        .home-link:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-<body>
-    <h2>Error</h2>
-    <p>{{ message }}</p>
-    <a href="/" class="home-link">Go back to homepage</a>
-</body>
-</html>
+{% extends "layout.html" %}
+{% block title %}Request needs attention | Cultivision{% endblock %}
+
+{% block body %}
+<main class="container feature-page">
+  <header class="feature-heading">
+    <h1>We couldn’t complete the request</h1>
+  </header>
+  <div class="feature-panel">
+    <p role="alert">{{ message }}</p>
+    {% set retry = {"crop_prediction": "crop", "fertilizer_recommend": "fertilizer", "predict": "pesticide"}.get(request.endpoint, "index") %}
+    <div class="form-actions">
+      <a class="button" href="{{ url_for(retry) }}">{{ "Return home" if retry == "index" else "Back to the form" }}</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

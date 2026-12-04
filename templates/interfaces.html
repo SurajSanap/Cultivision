@@ -1,0 +1,8 @@
+{% macro number_field(name, label, placeholder, step="any", minimum=0, maximum=none, sample=none) -%}
+<label class="field" for="{{ name }}">
+  {{ label }}
+  <input id="{{ name }}" name="{{ name }}" type="number" min="{{ minimum }}" step="{{ step }}"
+         placeholder="{{ placeholder }}"{% if maximum is not none %} max="{{ maximum }}"{% endif %}
+         {% if sample is not none %}data-sample="{{ sample }}" {% endif %}required>
+</label>
+{%- endmacro %}

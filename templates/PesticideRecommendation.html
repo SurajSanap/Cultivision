@@ -1,26 +1,37 @@
 {% extends "layout.html" %}
+{% block title %}Pest photo check | Cultivision{% endblock %}
 
 {% block body %}
-<main class="container field-guide">
-  <h2>Identify a possible pest</h2>
-  <p class="lead">Upload a clear photo of one organism.</p>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-pests"><i class="fa fa-camera" aria-hidden="true"></i></span>
+    <h1>Check a pest photo</h1>
+    <p class="lead">Choose a clear close-up showing one insect or other organism. The result gives possible matches to investigate.</p>
+  </header>
 
-  <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data"
-        class="field-guide-card pest-panel pest-upload">
-    <label for="pest-photo">Organism photo</label>
-    <p id="photo-help">Use a PNG, JPEG, or GIF under 16 MB and up to 25 megapixels.</p>
-    <input type="file" id="pest-photo" name="image" accept="image/png,image/jpeg,image/gif"
-           aria-describedby="photo-help" required>
-    <button class="btn btn-success" type="submit">Check photo</button>
-  </form>
+  <div class="feature-layout">
+    <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" class="feature-panel">
+      <div class="photo-drop" data-photo-drop>
+        <span class="tool-icon tool-icon-pests"><i class="fa fa-picture-o" aria-hidden="true"></i></span>
+        <label for="pest-photo">Organism photo</label>
+        <span class="form-note" data-drop-help hidden>Drag a photo here or choose a file.</span>
+        <span class="form-note" id="photo-help">PNG, JPEG, or GIF under 16 MB and up to 25 megapixels.</span>
+        <input type="file" id="pest-photo" name="image" accept="image/png,image/jpeg,image/gif"
+               aria-describedby="photo-help" required>
+        <p class="form-note" data-photo-status role="status"></p>
+        <img class="photo-preview" alt="Preview of the selected photo" hidden>
+      </div>
+      <div class="form-actions">
+        <button class="button" type="submit">Check photo <i class="fa fa-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </form>
 
-  <section id="model-data" class="pest-panel" aria-labelledby="model-data-title">
-    <h3 id="model-data-title">Model and dataset</h3>
-    <p>The model ranks ten groups from the bundled image dataset. It can return a possible match
-      even for organisms or objects outside those groups.</p>
-    <p>An audit found byte-identical training copies for 389 of the 500 validation images.
-      Accuracy on independent field photos remains unverified.</p>
-    <p>Use the list to decide what to inspect and share with an agricultural adviser.</p>
-  </section>
+    <aside id="model-data" class="feature-panel info-card" aria-labelledby="model-data-title">
+      <h2 id="model-data-title">Model and dataset</h2>
+      <p>The model ranks ten groups and can suggest matches for organisms outside those groups. Use the result to decide what to inspect and share with an agricultural adviser.</p>
+      <p>An audit found exact training copies for 389 of 500 validation images. Independent field accuracy remains unverified.</p>
+      <a class="text-link" href="{{ url_for('chatbot') }}">Read the field guide <i class="fa fa-arrow-right" aria-hidden="true"></i></a>
+    </aside>
+  </div>
 </main>
 {% endblock %}

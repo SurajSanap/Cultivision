@@ -78,6 +78,10 @@ python -m flask --app app run
 Open http://127.0.0.1:5000. The crop and pest models load on their first use.
 Use `python -m unittest discover -s tests` to verify the application.
 
+Use **Preferences** to choose System, Light, Dark, or Harvest appearance,
+reduce motion, or enable short sound effects. The app saves these choices in
+the current browser. Sound is off by default.
+
 Field Weather uses [Open-Meteo](https://open-meteo.com/) for forecasts and place
 search. The default public API is for non-commercial use and follows the
 [Open-Meteo terms](https://open-meteo.com/en/terms). The application sends the

@@ -1,17 +1,21 @@
 {% extends "layout.html" %}
+{% block title %}Field weather | Cultivision{% endblock %}
 
 {% macro value(amount, pattern) %}{{ pattern|format(amount) if amount is not none else "Unavailable" }}{% endmacro %}
 
 {% block body %}
-<main class="container field-guide">
-  <h2>Field weather</h2>
-  <p class="lead">Check the next seven days for your field or a nearby town.</p>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-weather"><i class="fa fa-cloud" aria-hidden="true"></i></span>
+    <h1>Field weather</h1>
+    <p class="lead">Check the next seven days for your field or a nearby town.</p>
+  </header>
 
   <section class="weather-search">
     <form action="{{ url_for('weather') }}" method="get">
       <label for="weather-place">Place name or postal code</label>
       <div class="weather-inputs">
-        <input id="weather-place" class="form-control" type="search" name="q"
+        <input id="weather-place" class="form-control" type="search" name="q" autocomplete="off"
                value="{{ query|default('') }}" minlength="2" maxlength="80" placeholder="Nashik, India" required>
         <button class="btn btn-success" type="submit">Find a place</button>
       </div>
@@ -36,7 +40,7 @@
 
   {% if places is defined %}
     <section aria-labelledby="weather-matches" class="weather-results">
-      <h3 id="weather-matches">Places matching “{{ query }}”</h3>
+      <h2 id="weather-matches">Places matching “{{ query }}”</h2>
       {% if places %}
         <ul class="list-group">
           {% for match in places %}
@@ -54,12 +58,17 @@
 
   {% if days %}
     <section aria-labelledby="weather-forecast" class="weather-results">
-      <h3 id="weather-forecast">{{ place }}</h3>
-      <p>Local time · {{ timezone }}</p>
-      <p><strong>Seven-day precipitation total</strong>
-        {% if precipitation is not none %}{{ value(precipitation, "%.1f") }} mm
-        {% else %}Unavailable because at least one day is missing.{% endif %}
-      </p>
+      <div class="forecast-summary">
+        <div>
+          <h2 id="weather-forecast">{{ place }}</h2>
+          <p>Forecast time zone · {{ timezone }}</p>
+        </div>
+        <p class="forecast-metric"><strong>Seven-day precipitation total</strong>
+          {% if precipitation is not none %}<span>{{ value(precipitation, "%.1f") }} mm</span>
+          {% else %}<span>Unavailable because at least one day is missing.</span>{% endif %}
+        </p>
+      </div>
+      <p class="table-hint">Scroll to see all forecast columns.</p>
       <div class="weather-table" tabindex="0" role="region" aria-label="Seven-day weather forecast">
         <table class="table table-striped">
           <thead>

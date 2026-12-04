@@ -1,12 +1,17 @@
 {% extends "layout.html" %}
+{% block title %}Pest photo results | Cultivision{% endblock %}
 
 {% block body %}
-<main class="container field-guide">
-  <h2>Possible matches</h2>
-  <p class="lead">Use the photo to narrow down what to check in the field.</p>
+<main class="container feature-page">
+  <header class="feature-heading">
+    <span class="tool-icon tool-icon-pests"><i class="fa fa-camera" aria-hidden="true"></i></span>
+    <h1>Possible matches</h1>
+    <p class="lead">Use the photo to narrow down what to check in the field.</p>
+  </header>
 
-  <section class="field-guide-card pest-panel" aria-labelledby="candidate-list">
-    <h3 id="candidate-list">Closest matches from the photo model</h3>
+  <div class="feature-layout">
+  <section class="pest-panel" aria-labelledby="candidate-list">
+    <h2 id="candidate-list">Closest matches from the photo model</h2>
     <ol class="pest-matches">
       {% for candidate in candidates %}
         <li>{{ candidate }}</li>
@@ -16,8 +21,8 @@
     <p><a href="{{ url_for('pesticide', _anchor='model-data') }}">Read about the model and dataset</a></p>
   </section>
 
-  <section class="pest-panel" aria-labelledby="verify-pest">
-    <h3 id="verify-pest">Confirm before treating the crop</h3>
+  <section class="pest-panel info-card" aria-labelledby="verify-pest">
+    <h2 id="verify-pest">Confirm before treating the crop</h2>
     <ol>
       <li>Take a close-up of the organism and a wider photo of the affected plant.</li>
       <li>Note the crop, growth stage, and where symptoms appear in the field.</li>
@@ -25,7 +30,8 @@
     </ol>
     <p>For India, consult the <a href="https://icar.gov.in/en/krishi-vigyan-kendras">ICAR extension centre directory</a>.</p>
   </section>
+  </div>
 
-  <a class="btn btn-success" href="{{ url_for('pesticide') }}">Check another photo</a>
+  <a class="button" href="{{ url_for('pesticide') }}">Check another photo</a>
 </main>
 {% endblock %}

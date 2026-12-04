@@ -19,6 +19,14 @@ class AppTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertEqual(self.client.get(path).status_code, 200)
 
+    def test_field_guide_preserves_old_link_and_connects_tools(self):
+        guide = self.client.get("/field-guide")
+        self.assertEqual(guide.status_code, 200)
+        self.assertEqual(self.client.get("/chatbot.html").data, guide.data)
+        for path in (b"/CropRecommendation.html", b"/FertilizerRecommendation.html",
+                     b"/PesticideRecommendation.html", b"soilhealth.dac.gov.in"):
+            self.assertIn(path, guide.data)
+
     def test_crop_model_predicts_from_dataset_row(self):
         response = self.client.post("/crop_prediction", data={
             "nitrogen": 90, "phosphorous": 42, "potassium": 43, "temperature": 20.88,

@@ -961,3 +961,47 @@ input[type=file]::file-selector-button {
   border-radius: 5px;
   cursor: pointer;
 }
+/* Field guide */
+.field-guide {
+  padding-top: 36px;
+  padding-bottom: 48px;
+}
+
+.field-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 18px;
+}
+
+.field-guide-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20px;
+  border: 1px solid #d4d9cf;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.field-guide-card h3 {
+  margin-top: 0;
+}
+
+.field-guide-card p {
+  line-height: 1.55;
+}
+
+.field-guide-card .btn {
+  margin-top: auto;
+  background: #316443;
+  border-color: #316443;
+  white-space: normal;
+}
+
+.field-guide-support {
+  margin-top: 24px;
+}
+
+.field-guide-support a {
+  text-decoration: underline;
+}
